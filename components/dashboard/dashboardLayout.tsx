@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
-  Bell,
   CaretDown,
   ChartLineUp,
   GearSix,
@@ -22,7 +21,9 @@ import {
 import type { ElementType } from "react"
 
 import { Button } from "@/components/ui/button"
+import { DashboardNotifications } from "@/components/dashboard/dashboardNotifications"
 import { useDashboardLogout } from "@/hooks/useDashboardLogout"
+import { useAuthStore } from "@/stores/authStore"
 
 export type DashboardNavItem = {
   href: string
@@ -88,6 +89,7 @@ export function DashboardLayout({
     Record<string, boolean>
   >({})
   const { isLoggingOut, logout } = useDashboardLogout()
+  const user = useAuthStore((state) => state.user)
   const updateNavigationThumb = useCallback(() => {
     const navigationElement = navigationRef.current
     if (!navigationElement) {
@@ -333,17 +335,9 @@ export function DashboardLayout({
                 </div>
               </div>
               <div className="flex items-center gap-2.5">
-                <Button
-                  aria-label="Notifications"
-                  className="relative border-[#dce4da] bg-white text-brand-4 hover:bg-brand-yellow-bg"
-                  size="icon"
-                  variant="outline"
-                >
-                  <Bell size={18} />
-                  <span className="absolute top-2 right-2 size-1.5 rounded-full bg-brand-orange" />
-                </Button>
+                <DashboardNotifications />
                 <div className="flex size-9 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-brand-3">
-                  N
+                  {user?.name?.trim().charAt(0).toUpperCase() || "?"}
                 </div>
               </div>
             </div>

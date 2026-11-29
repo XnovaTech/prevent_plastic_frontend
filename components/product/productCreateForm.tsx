@@ -9,6 +9,13 @@ import { Button, LinkButton } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { useCategories } from "@/hooks/useCategories"
 import { useProductFormTemplate } from "@/hooks/useProductFormTemplate"
@@ -17,23 +24,22 @@ import { useVendors } from "@/hooks/useVendors"
 import { ProductImageUploader } from "@/components/product/productImageUploader"
 import { ProductVariantBuilder } from "@/components/product/productVariantBuilder"
 import { RichTextEditor } from "@/components/shared/richTextEditor"
-import { Toast } from "@/components/ui/toast"
+import { notifyError, notifySuccess } from "@/lib/notifications"
 
 type ProductCreateFormProps = { adminMode?: boolean }
 
 export function ProductCreateForm({
   adminMode = false,
 }: ProductCreateFormProps) {
-  const { categories, error: categoryError, isLoading } = useCategories()
+  const { categories, isLoading } = useCategories()
   const [categoryId, setCategoryId] = useState(0)
-  const [successMessage, setSuccessMessage] = useState("")
+  const [attributeSelectValues, setAttributeSelectValues] = useState<Record<string, string>>({})
   const [formKey, setFormKey] = useState(0)
-  const { create, error: productError, isCreating } = useProducts()
+  const { create, isCreating } = useProducts()
   const {
-    error: vendorError,
     isLoading: vendorsLoading,
     vendors,
-  } = useVendors()
+  } = useVendors(undefined, adminMode)
   const [vendorId, setVendorId] = useState(0)
   const {
     error: templateError,
@@ -47,28 +53,32 @@ export function ProductCreateForm({
 
   return (
     <>
-      <Toast
-        message={successMessage}
-        onClose={() => setSuccessMessage("")}
-      />
       <form
         key={formKey}
         className="mx-auto max-w-5xl"
         onSubmit={async (event) => {
         event.preventDefault()
-        if (!categoryId || (adminMode && !vendorId)) return
+        if (!categoryId) {
+          notifyError("Choose a category before publishing your product.")
+          return
+        }
+        if (adminMode && !vendorId) {
+          notifyError("Choose an active vendor before publishing this product.")
+          return
+        }
         const formData = new FormData(event.currentTarget)
         formData.set("category_id", String(categoryId))
         if (adminMode) formData.set("vendor_id", String(vendorId))
         formData.set("status", "active")
           try {
             await create(formData)
-            setSuccessMessage("Product published successfully.")
+            notifySuccess("Product published successfully.")
             setCategoryId(0)
             setVendorId(0)
+            setAttributeSelectValues({})
             setFormKey((current) => current + 1)
-          } catch {
-            // The mutation hook exposes the API error inline above the form.
+          } catch (error) {
+            notifyError(error)
           }
         }}
       >
@@ -91,30 +101,6 @@ export function ProductCreateForm({
           shoppers understand your item.
         </p>
       </div>
-      {categoryError && (
-        <Alert
-          className="mb-5 border-red-200 bg-red-50 text-red-800"
-          variant="destructive"
-        >
-          <AlertDescription>{categoryError}</AlertDescription>
-        </Alert>
-      )}
-      {productError && (
-        <Alert
-          className="mb-5 border-red-200 bg-red-50 text-red-800"
-          variant="destructive"
-        >
-          <AlertDescription>{productError}</AlertDescription>
-        </Alert>
-      )}
-      {vendorError && (
-        <Alert
-          className="mb-5 border-red-200 bg-red-50 text-red-800"
-          variant="destructive"
-        >
-          <AlertDescription>{vendorError}</AlertDescription>
-        </Alert>
-      )}
       <Card className="mb-6 rounded-[26px] border-[#e3e9df] bg-white shadow-none">
         <CardHeader>
           <CardTitle className="text-base text-brand">
@@ -125,25 +111,26 @@ export function ProductCreateForm({
           {adminMode && (
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="product-vendor">Vendor</Label>
-              <select
-                className="h-10 w-full rounded-3xl border border-transparent bg-input/50 px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
-                disabled={vendorsLoading}
-                id="product-vendor"
-                name="vendor_id"
-                onChange={(event) => setVendorId(Number(event.target.value))}
-                value={vendorId || ""}
+              <Select
+                aria-label="Vendor"
+                className="w-full"
+                isDisabled={vendorsLoading}
+                onSelectionChange={(key) => setVendorId(Number(key))}
+                selectedKey={vendorId ? String(vendorId) : null}
               >
-                <option disabled value="">
-                  Choose an active vendor
-                </option>
+                <SelectTrigger className="h-12 rounded-[14px] border-[#dfe6dc] bg-white px-3.5 text-[13px] text-brand-6 shadow-sm shadow-[#274b3e]/[0.02] hover:bg-[#fbfcf8] focus-visible:border-[#7fa88c] focus-visible:ring-[#7fa88c]/20" id="product-vendor">
+                  <SelectValue>Choose an active vendor</SelectValue>
+                </SelectTrigger>
+                <SelectContent className="rounded-[18px] border border-[#dfe6dc] bg-white text-brand shadow-[0_18px_45px_-28px_rgba(27,65,56,0.45)]">
                 {vendors
                   .filter((vendor) => vendor.status === "active")
                   .map((vendor) => (
-                    <option key={vendor.id} value={vendor.id}>
+                    <SelectItem id={String(vendor.id)} key={vendor.id}>
                       {vendor.display_name}
-                    </option>
+                    </SelectItem>
                   ))}
-              </select>
+                </SelectContent>
+              </Select>
               <p className="text-xs text-brand-gray-3">
                 Admin is creating this listing on behalf of the selected vendor.
               </p>
@@ -151,25 +138,24 @@ export function ProductCreateForm({
           )}
           <div className="space-y-2">
             <Label htmlFor="product-category">Category</Label>
-            <select
-              className="h-10 w-full rounded-3xl border border-transparent bg-input/50 px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
-              disabled={isLoading}
-              id="product-category"
-              name="category_id"
-              onChange={(event) => {
-                setCategoryId(Number(event.target.value))
-              }}
-              value={categoryId || ""}
+            <Select
+              aria-label="Category"
+              className="w-full"
+              isDisabled={isLoading}
+              onSelectionChange={(key) => setCategoryId(Number(key))}
+              selectedKey={categoryId ? String(categoryId) : null}
             >
-              <option disabled value="">
-                Choose a category
-              </option>
+              <SelectTrigger className="h-12 rounded-[14px] border-[#dfe6dc] bg-white px-3.5 text-[13px] text-brand-6 shadow-sm shadow-[#274b3e]/[0.02] hover:bg-[#fbfcf8] focus-visible:border-[#7fa88c] focus-visible:ring-[#7fa88c]/20" id="product-category">
+                <SelectValue>Choose a category</SelectValue>
+              </SelectTrigger>
+              <SelectContent className="rounded-[18px] border border-[#dfe6dc] bg-white text-brand shadow-[0_18px_45px_-28px_rgba(27,65,56,0.45)]">
               {categories.map((item) => (
-                <option key={item.id} value={item.id}>
+                <SelectItem id={String(item.id)} key={item.id}>
                   {item.name}
-                </option>
+                </SelectItem>
               ))}
-            </select>
+              </SelectContent>
+            </Select>
             <p className="text-xs text-brand-gray-3">
               Category-specific fields appear below.
             </p>
@@ -280,22 +266,38 @@ export function ProductCreateForm({
                           required={field.is_required}
                         />
                       ) : field.field_type === "select" ? (
-                        <select
-                          className="h-10 w-full rounded-3xl border border-transparent bg-input/50 px-3 text-sm"
-                          id={String(field.id)}
-                          name={`attributes[${field.id}][value]`}
-                          required={field.is_required}
-                        >
-                          <option value="">
-                            {field.placeholder ||
-                              `Choose ${field.label.toLowerCase()}`}
-                          </option>
+                        <>
+                          <input
+                            name={`attributes[${field.id}][value]`}
+                            type="hidden"
+                            value={attributeSelectValues[String(field.id)] ?? ""}
+                          />
+                          <Select
+                            aria-label={field.label}
+                            className="w-full"
+                            isRequired={field.is_required}
+                            onSelectionChange={(key) =>
+                              setAttributeSelectValues((current) => ({
+                                ...current,
+                                [String(field.id)]: String(key),
+                              }))
+                            }
+                            selectedKey={attributeSelectValues[String(field.id)] || null}
+                          >
+                            <SelectTrigger className="h-12 rounded-[14px] border-[#dfe6dc] bg-white px-3.5 text-[13px] text-brand-6 shadow-sm shadow-[#274b3e]/[0.02] hover:bg-[#fbfcf8] focus-visible:border-[#7fa88c] focus-visible:ring-[#7fa88c]/20" id={String(field.id)}>
+                              <SelectValue>
+                                {field.placeholder || `Choose ${field.label.toLowerCase()}`}
+                              </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent className="rounded-[18px] border border-[#dfe6dc] bg-white text-brand shadow-[0_18px_45px_-28px_rgba(27,65,56,0.45)]">
                           {field.options.map((option) => (
-                            <option key={option.id} value={option.value}>
+                            <SelectItem id={option.value} key={option.id}>
                               {option.label}
-                            </option>
+                            </SelectItem>
                           ))}
-                        </select>
+                            </SelectContent>
+                          </Select>
+                        </>
                       ) : field.field_type === "checkbox" ? (
                         <label className="flex h-10 items-center gap-2 text-sm text-brand-light">
                           <input

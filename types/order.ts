@@ -45,7 +45,7 @@ export type OrderItem = {
   unit_price: string
   line_total: string
 }
-export type ShipmentStatus = "pending" | "picked_up" | "in_transit" | "out_for_delivery" | "delivered" | "failed" | "returned"
+export type ShipmentStatus = "pending" | "picked_up" | "delivered"
 export type ShipmentHistory = { id: number; status: ShipmentStatus; note: string | null; updated_by: number | null; created_at: string }
 export type Shipment = {
   id: number

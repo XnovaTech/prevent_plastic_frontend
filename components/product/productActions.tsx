@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { ArrowRight, CheckCircle, ShoppingBagOpen } from "@phosphor-icons/react"
 
 import { Button } from "@/components/ui/button"
@@ -15,9 +15,10 @@ import {
 } from "@/components/ui/dialog"
 import { SeedlingIcon } from "@/components/ui/seedlingIcon"
 import { useCart } from "@/hooks/useCart"
+import { useWishlist } from "@/hooks/useWishlist"
+import { notifyError, notifySuccess } from "@/lib/notifications"
 import type { Product } from "@/services/productService"
 import { useAuthStore } from "@/stores/authStore"
-import { useWishlistStore } from "@/stores/wishlistStore"
 
 type ProductActionsProps = {
   product: Product
@@ -27,6 +28,7 @@ export function ProductActions({ product }: ProductActionsProps) {
   const [status, setStatus] = useState("")
   const [showSignInPrompt, setShowSignInPrompt] = useState(false)
   const router = useRouter()
+  const pathname = usePathname()
   const user = useAuthStore((state) => state.user)
   const { cart, isUpdating, setItem } = useCart()
   const selectedVariant = product.variants?.find(
@@ -34,10 +36,10 @@ export function ProductActions({ product }: ProductActionsProps) {
   )
   const inBag =
     cart?.items.some((item) => item.product_id === product.id) ?? false
-  const addWishlistItem = useWishlistStore((state) => state.addItem)
-  const saved = useWishlistStore((state) =>
-    state.items.some((item) => item.id === String(product.id))
-  )
+  const { add: addWishlist, isUpdating: isUpdatingWishlist, items: wishlistItems } = useWishlist()
+  const saved = wishlistItems.some((item) => item.id === product.id)
+  const addWishlistItem = (item: number | Record<string, unknown>) =>
+    typeof item === "number" ? addWishlist(item) : Promise.resolve()
 
   async function handleAddToBag() {
     if (!user) {
@@ -64,7 +66,23 @@ export function ProductActions({ product }: ProductActionsProps) {
     setStatus(`“${product.name}” is now in your bag.`)
   }
 
-  function handleSave() {
+  async function handleSave() {
+    if (!user) {
+      setShowSignInPrompt(true)
+      return
+    }
+    if (saved) {
+      return
+    }
+    try {
+      await addWishlistItem(product.id)
+      notifySuccess(`Saved ${product.name} to your wishlist.`)
+    } catch (error) {
+      notifyError(error)
+    }
+  }
+
+  function handleSaveLegacy() {
     if (saved) {
       return
     }
@@ -111,7 +129,7 @@ export function ProductActions({ product }: ProductActionsProps) {
           <Button onPress={() => setShowSignInPrompt(false)} variant="outline">
             Continue browsing
           </Button>
-          <Button onPress={() => router.push("/login?returnTo=/cart")}>
+          <Button onPress={() => router.push(`/login?returnTo=${encodeURIComponent(pathname)}`)}>
             Sign in
           </Button>
         </DialogFooter>
@@ -128,8 +146,8 @@ export function ProductActions({ product }: ProductActionsProps) {
         </Button>
         <Button
           className="h-11 flex-1 rounded-full border-[#cfdccb] bg-white/45 px-5 text-[11px] font-semibold text-brand-3 backdrop-blur-md hover:bg-white"
-          isDisabled={saved}
-          onPress={handleSave}
+          isDisabled={saved || isUpdatingWishlist}
+          onPress={() => void handleSave()}
           type="button"
           variant="outline"
         >

@@ -1,39 +1,79 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
-import { useState } from "react"
 import {
   ArrowRight,
   ShoppingBagOpen,
   Trash,
 } from "@phosphor-icons/react"
 
-import { wishlistPageMock } from "@/mock/wishlistPageMock"
 import { SeedlingIcon } from "@/components/ui/seedlingIcon"
-import { useCartStore } from "@/stores/cartStore"
-import { useWishlistStore } from "@/stores/wishlistStore"
+import { useCart } from "@/hooks/useCart"
+import { useWishlist } from "@/hooks/useWishlist"
+import { notifyError, notifySuccess } from "@/lib/notifications"
+import { resolveMediaUrl } from "@/lib/media"
 
 function formatPrice(value: number) {
   return `Ks ${value.toLocaleString("en-US")}`
 }
 
 export function WishlistItems() {
-  const items = useWishlistStore((state) => state.items)
-  const removeItem = useWishlistStore((state) => state.removeItem)
-  const addItemToCart = useCartStore((state) => state.addItem)
-  const [status, setStatus] = useState("")
+  const { remove: removeItem, items } = useWishlist()
+  const { isUpdating, setItem } = useCart()
+  const wishlistViewItems = items.map((item) => {
+    const variant = item.variants?.find((candidate) => candidate.is_active !== false)
+    const condition = String(item.attributes?.find((attribute) => attribute.field_key === "condition")?.value ?? "Good")
+    const image = item.images?.find((candidate) => candidate.is_primary)?.url ?? item.images?.[0]?.url ?? "/products/ceramicPlates.jpg"
 
-  const { empty, notice } = wishlistPageMock
+    return {
+      id: item.id,
+      product: item,
+      name: item.name,
+      price: Number(variant?.price ?? 0),
+      originalPrice: undefined,
+      merchant: item.vendor?.display_name ?? "Local seller",
+      condition,
+      image: resolveMediaUrl(image),
+    }
+  })
+  const empty = { title: "Nothing saved yet", description: "Save products you love and return to them anytime.", actionHref: "/products", actionLabel: "Explore products" }
+  const notice = "Your saved products stay connected to your account."
+  const status = ""
+  const setStatus = (_value: string) => undefined
+  const addItemToCart = (_item: unknown) => undefined
 
-  function handleAddToBag(item: (typeof items)[number]) {
+  async function handleAddToBag(item: (typeof items)[number]) {
+    const variant = item.variants?.find((candidate) => candidate.is_active !== false)
+    if (!variant) {
+      notifyError("This product is not currently available.")
+      return
+    }
+    try {
+      await setItem({ product_id: item.id, variant_id: variant.id, quantity: 1 })
+      await removeItem(item.id)
+      notifySuccess(`Moved ${item.name} to your bag.`)
+    } catch (error) {
+      notifyError(error)
+    }
+  }
+
+  function handleAddToBagLegacy(item: (typeof items)[number]) {
     addItemToCart({ ...item, quantity: 1 })
     removeItem(item.id)
     setStatus(`“${item.name}” moved to your bag.`)
   }
 
-  function handleRemove(id: string, name: string) {
-    removeItem(id)
+  async function handleRemove(id: number, name: string) {
+    try {
+      await removeItem(id)
+      notifySuccess(`Removed ${name} from your wishlist.`)
+    } catch (error) {
+      notifyError(error)
+    }
+  }
+
+  function handleRemoveLegacy(id: string, name: string) {
+    removeItem(Number(id))
     setStatus(`“${name}” was removed from your wishlist.`)
   }
 
@@ -100,18 +140,17 @@ export function WishlistItems() {
               data-aos="fade-up"
               data-aos-delay="100"
             >
-              {items.map((item) => (
+              {wishlistViewItems.map((item) => (
                 <article
                   className="group flex min-w-0 flex-col rounded-[26px] border border-white/65 bg-white/50 p-2.5 backdrop-blur-xl transition-colors hover:bg-white/65"
                   key={item.id}
                 >
                   <div className="relative aspect-[4/4.35] overflow-hidden rounded-[22px] bg-[#f0eee6]">
-                    <Image
+                    <img
                       alt={`${item.name}, ${item.condition.toLowerCase()} condition`}
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                      fill
-                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 44vw, 24vw"
                       src={item.image}
+                      style={{ height: "100%", width: "100%" }}
                     />
                     <span className="absolute top-3 left-3 rounded-full bg-[#e8f1e3] px-2.5 py-1 text-[9px] font-bold tracking-[0.08em] text-[#38684f] uppercase">
                       Saved
@@ -156,7 +195,8 @@ export function WishlistItems() {
 
                     <button
                       className="mt-3 inline-flex h-9 items-center justify-center gap-2 rounded-full bg-brand-2 px-4 text-[10px] font-semibold text-white transition-colors hover:bg-[#1f6157]"
-                      onClick={() => handleAddToBag(item)}
+                      disabled={isUpdating}
+                      onClick={() => void handleAddToBag(item.product)}
                       type="button"
                     >
                       <ShoppingBagOpen aria-hidden="true" size={14} />

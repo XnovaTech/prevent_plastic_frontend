@@ -12,7 +12,15 @@ export const adminRoutes: DashboardNavItem[] = [
     ],
   },
   { href: "/admin/payments", label: "Payments", icon: "package" },
-  { href: "/admin/vendors", label: "Vendors", icon: "storefront" },
+  {
+    href: "/admin/vendors",
+    label: "Vendors",
+    icon: "storefront",
+    children: [
+      { href: "/admin/vendors", label: "Vendor List", icon: "storefront" },
+      { href: "/admin/vendors/create", label: "Create Vendor", icon: "storefront" },
+    ],
+  },
   { href: "/admin/about", label: "About Us", icon: "heart" },
   { href: "/admin/categories", label: "Categories", icon: "tag" },
   { href: "/admin/products", label: "Products", icon: "package" },
@@ -67,6 +75,7 @@ export const vendorRoutes: DashboardNavItem[] = [
 export const customerRoutes: DashboardNavItem[] = [
   { href: "/customer", label: "Overview", icon: "chart" },
   { href: "/customer/orders", label: "Orders", icon: "package" },
+  { href: "/customer/deliveries", label: "Deliveries", icon: "package" },
   { href: "/customer/wishlist", label: "Wishlist", icon: "heart" },
   { href: "/customer/addresses", label: "Addresses", icon: "map-pin" },
 ]

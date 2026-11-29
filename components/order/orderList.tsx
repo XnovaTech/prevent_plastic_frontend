@@ -1,6 +1,5 @@
 "use client"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
   Table,
@@ -35,6 +34,25 @@ function vendorNames(row: any): string[] {
     )
 
   return [...new Set(names)]
+}
+
+function shipmentStatusLabel(status: string | undefined): string {
+  if (status === "picked_up") return "Picked up"
+  if (status === "delivered") return "Delivered"
+
+  return "Pending"
+}
+
+function customerShipmentStatuses(row: any): string[] {
+  const vendorOrders = row.vendor_orders ?? []
+  if (vendorOrders.length === 0) return ["Pending"]
+
+  return vendorOrders.map((vendorOrder: any) => {
+    const status = shipmentStatusLabel(vendorOrder.shipment?.status)
+    return vendorOrders.length > 1
+      ? `${vendorOrder.vendor?.display_name ?? vendorOrder.vendor_order_number}: ${status}`
+      : status
+  })
 }
 
 export function OrderList({ mode }: { mode: Mode }) {
@@ -94,20 +112,20 @@ export function OrderList({ mode }: { mode: Mode }) {
       <Card className="overflow-hidden rounded-[26px] border-[#e3e9df] bg-white py-0 shadow-none">
         <Table aria-label="Orders">
           <TableHeader>
-            <TableHead>Order number</TableHead>
+            <TableHead isRowHeader>Order number</TableHead>
             {mode === "customer" ? null : <TableHead>Customer</TableHead>}
             <TableHead>Vendor</TableHead>
             <TableHead>Total</TableHead>
             <TableHead>Payment method</TableHead>
             <TableHead>Payment status</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>{mode === "customer" ? "Shipment status" : "Status"}</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableHeader>
           <TableBody items={rows as any[]}>
             {(row: any) => (
               <TableRow id={row.id}>
                 <TableCell className="font-semibold text-brand">
-                  {row.vendor_order_number ?? row.order_number}
+                  {row.order?.order_number ?? row.order_number ?? row.vendor_order_number}
                 </TableCell>
                 {mode === "customer" ? null : (
                   <TableCell>
@@ -140,10 +158,11 @@ export function OrderList({ mode }: { mode: Mode }) {
                   )}
                 </TableCell>
                 <TableCell className="capitalize">
-                  {(mode === "customer"
-                    ? row.approval_status
-                    : row.status
-                  ).replaceAll("_", " ")}
+                  {mode === "customer" ? (
+                    <div className="space-y-1 text-brand">
+                      {customerShipmentStatuses(row).map((status, index) => <p key={`${status}-${index}`}>{status}</p>)}
+                    </div>
+                  ) : row.status.replaceAll("_", " ")}
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center justify-end gap-2">
@@ -153,15 +172,6 @@ export function OrderList({ mode }: { mode: Mode }) {
                     >
                       View
                     </Link>
-                    {mode === "vendor" && row.approval_status === "pending" ? (
-                      <Button
-                        isDisabled={vendor.isApproving}
-                        onPress={() => void vendor.approve(row.id)}
-                        size="sm"
-                      >
-                        Approve
-                      </Button>
-                    ) : null}
                   </div>
                 </TableCell>
               </TableRow>

@@ -1,9 +1,23 @@
+"use client"
+
 import { Heart, Package, ShoppingBagOpen } from "@phosphor-icons/react/dist/ssr"
 
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
+import { useCart } from "@/hooks/useCart"
+import { useCustomerOrders } from "@/hooks/useOrders"
+import { useWishlist } from "@/hooks/useWishlist"
 
 export default function CustomerPage() {
+  const { cart } = useCart()
+  const { orders } = useCustomerOrders()
+  const { items: wishlist } = useWishlist()
+  const cards = [
+    { label: "Orders", note: `${orders.filter((order) => order.status !== "delivered").length} in progress`, icon: Package },
+    { label: "Wishlist", note: `${wishlist.length} saved for later`, icon: Heart },
+    { label: "Your bag", note: `${cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0} item(s) ready`, icon: ShoppingBagOpen },
+  ]
+
   return (
     <div className="mx-auto max-w-[1280px]">
       <section className="rounded-[28px] bg-[#f0eef8] px-6 py-8 sm:px-8">
@@ -22,15 +36,7 @@ export default function CustomerPage() {
         className="mt-7 grid gap-4 sm:grid-cols-3"
         aria-label="Customer shortcuts"
       >
-        {[
-          { label: "Orders", note: "Track your finds", icon: Package },
-          { label: "Wishlist", note: "Saved for later", icon: Heart },
-          {
-            label: "Your bag",
-            note: "Ready when you are",
-            icon: ShoppingBagOpen,
-          },
-        ].map(({ icon: Icon, label, note }) => (
+        {cards.map(({ icon: Icon, label, note }) => (
           <Card
             className="rounded-[22px] border border-[#e4e9df] bg-white shadow-none"
             key={label}

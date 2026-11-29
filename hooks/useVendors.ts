@@ -6,11 +6,18 @@ import axios from "axios"
 import { vendorService } from "@/services/vendorService"
 import type { Vendor, VendorBusinessProfileInput, VendorProfileInput, VendorStatus } from "@/types/vendor"
 
-export function useVendors(status?: VendorStatus) {
+export function useVendors(status?: VendorStatus, enabled = true) {
   const [vendors, setVendors] = useState<Vendor[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState("")
   const refresh = useCallback(async () => {
+    if (!enabled) {
+      setVendors([])
+      setIsLoading(false)
+      setError("")
+      return
+    }
+
     setIsLoading(true)
     try {
       setVendors(await vendorService.list(status))
@@ -23,11 +30,12 @@ export function useVendors(status?: VendorStatus) {
     } finally {
       setIsLoading(false)
     }
-  }, [status])
+  }, [enabled, status])
   useEffect(() => {
+    if (!enabled) return
     const frame = window.requestAnimationFrame(() => void refresh())
     return () => window.cancelAnimationFrame(frame)
-  }, [refresh])
+  }, [enabled, refresh])
   return { error, isLoading, refresh, vendors }
 }
 

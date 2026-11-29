@@ -94,7 +94,7 @@ export function ProductList({
         <Card className="overflow-hidden rounded-[26px] border-[#e3e9df] bg-white py-0 shadow-none">
           <Table aria-label="Products">
             <TableHeader>
-              <TableHead id="product">Product</TableHead>
+              <TableHead id="product" isRowHeader>Product</TableHead>
               <TableHead id="category">Category</TableHead>
               <TableHead id="price">Price</TableHead>
               <TableHead id="stock">Stock</TableHead>

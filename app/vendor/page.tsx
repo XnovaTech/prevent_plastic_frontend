@@ -1,3 +1,5 @@
+"use client"
+
 import {
   ArrowRight,
   CheckCircle,
@@ -10,19 +12,19 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { LinkButton } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-
-const stats = [
-  { label: "Shop visits", value: "248", note: "+18% this week", icon: TrendUp },
-  {
-    label: "Active products",
-    value: "12",
-    note: "3 need photos",
-    icon: Package,
-  },
-  { label: "Orders", value: "08", note: "2 to pack", icon: ShoppingBagOpen },
-]
+import { useVendorOrders } from "@/hooks/useOrders"
+import { useProducts } from "@/hooks/useProducts"
 
 export default function VendorPage() {
+  const { orders } = useVendorOrders()
+  const { products } = useProducts()
+  const activeProducts = products.filter((product) => product.status === "active")
+  const pendingOrders = orders.filter((order) => order.status === "pending").length
+  const stats = [
+    { label: "Products", value: String(products.length), note: `${activeProducts.length} active`, icon: TrendUp },
+    { label: "Active products", value: String(activeProducts.length), note: `${products.length - activeProducts.length} need attention`, icon: Package },
+    { label: "Orders", value: String(orders.length), note: `${pendingOrders} to confirm`, icon: ShoppingBagOpen },
+  ]
   return (
     <div className="mx-auto max-w-[1280px]">
       <section className="relative overflow-hidden rounded-[28px] bg-[#edf5e9] px-6 py-7 sm:px-8 sm:py-9">
@@ -122,12 +124,13 @@ export default function VendorPage() {
               Clear photos and a short, honest description help buyers know what
               makes each piece special.
             </p>
-            <a
+            <LinkButton
               className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-brand-3 hover:text-brand-orange"
-              href="#products"
+              href="/vendor/products"
+              variant="ghost"
             >
               Manage products <ArrowRight size={15} />
-            </a>
+            </LinkButton>
           </CardContent>
         </Card>
       </section>

@@ -36,6 +36,8 @@ export type RegisterInput = {
   contact_email?: string
   contact_phone?: string
   address?: string
+  latitude?: string
+  longitude?: string
   logo?: File | null
   cover_image?: File | null
   legal_business_name?: string

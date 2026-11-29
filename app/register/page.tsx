@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 import { AuthLayout, AuthPanel } from "@/components/auth/authLayout"
 import { ImageUploader } from "@/components/shared/imageUploader"
@@ -20,6 +20,7 @@ const labelClassName =
 
 export default function RegisterPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { error, isLoading: loading, register } = useAuth()
 
   const [name, setName] = useState("")
@@ -40,6 +41,11 @@ export default function RegisterPage() {
   const [businessAddress, setBusinessAddress] = useState("")
   const [vendorStep, setVendorStep] = useState(1)
   const [stepError, setStepError] = useState("")
+  const requestedDestination = searchParams.get("returnTo")
+  const returnTo = requestedDestination?.startsWith("/") && !requestedDestination.startsWith("//")
+    ? requestedDestination
+    : null
+  const loginHref = returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : "/login"
 
   function changeAccountType(nextType: "customer" | "vendor") {
     setAccountType(nextType)
@@ -101,7 +107,7 @@ export default function RegisterPage() {
     })
 
     if (result) {
-      router.push(accountType === "vendor" ? "/vendor" : "/")
+      router.push(accountType === "vendor" ? "/vendor" : (returnTo ?? "/"))
     }
   }
 
@@ -294,7 +300,7 @@ export default function RegisterPage() {
             Already have an account?{" "}
             <Link
               className="font-semibold text-brand-3 hover:text-brand-orange"
-              href="/login"
+              href={loginHref}
             >
               Sign in
             </Link>

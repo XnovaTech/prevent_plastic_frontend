@@ -34,13 +34,22 @@ function Table({ className, ...props }: TableProps) {
   )
 }
 
-function TableHeader<T>({ className, ...props }: TableHeaderProps<T>) {
+function TableHeader<T>({ className, children, ...props }: TableHeaderProps<T>) {
+  const columns = React.Children.toArray(children as React.ReactNode)
+  const firstColumnIndex = columns.findIndex((child) => React.isValidElement(child))
+
   return (
     <TableHeaderPrimitive
       data-slot="table-header"
       className={cn("[&_tr]:border-b", className)}
       {...props}
-    />
+    >
+      {columns.map((child, index) =>
+        index === firstColumnIndex && React.isValidElement(child)
+          ? React.cloneElement(child as React.ReactElement<{ isRowHeader?: boolean }>, { isRowHeader: true })
+          : child
+      )}
+    </TableHeaderPrimitive>
   )
 }
 

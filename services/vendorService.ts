@@ -1,5 +1,5 @@
 import { api } from "@/lib/api"
-import type { ApiResponse } from "@/types/auth"
+import type { ApiResponse, RegisterInput } from "@/types/auth"
 import type {
   Vendor,
   VendorBusinessProfileInput,
@@ -17,6 +17,15 @@ function appendInput(formData: FormData, input: Record<string, unknown>) {
 }
 
 export const vendorService = {
+  async createForAdmin(input: RegisterInput): Promise<Vendor> {
+    const formData = new FormData()
+    appendInput(formData, { ...input, account_type: "vendor" })
+    const response = await api.post<ApiResponse<Vendor>>("/admin/vendors", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    })
+    return response.data.data
+  },
+
   async list(status?: VendorStatus): Promise<Vendor[]> {
     const response = await api.get<ApiResponse<Vendor[]>>("/admin/vendors", { params: status ? { status } : undefined })
     return response.data.data

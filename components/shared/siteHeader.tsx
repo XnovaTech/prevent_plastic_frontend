@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { usePathname, useSearchParams } from "next/navigation"
 import {
   ArrowUpRight,
   Leaf,
@@ -28,7 +29,7 @@ import {
 } from "@/components/ui/sheet"
 import { homePageMock } from "@/mock/homePageMock"
 import { useCart } from "@/hooks/useCart"
-import { useWishlistStore } from "@/stores/wishlistStore"
+import { useWishlist } from "@/hooks/useWishlist"
 import { authService } from "@/services/authService"
 import { useAuthStore } from "@/stores/authStore"
 
@@ -50,6 +51,8 @@ const navDescriptions: Record<string, string> = {
 }
 
 export function SiteHeader({ activeHref = "/" }: SiteHeaderProps) {
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
   const [menuOpen, setMenuOpen] = useState(false)
   const [leafFilled, setLeafFilled] = useState(false)
   const user = useAuthStore((state) => state.user)
@@ -57,11 +60,15 @@ export function SiteHeader({ activeHref = "/" }: SiteHeaderProps) {
   const { cart } = useCart()
   const bagCount =
     cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0
-  const wishCount = useWishlistStore((state) => state.items.length)
+  const { items: wishlistItems } = useWishlist()
+  const wishCount = wishlistItems.length
 
   const closeMenu = () => setMenuOpen(false)
   const appRole = getAppRole(user)
   const accountHref = appRole ? getDashboardPath(appRole) : "/customer"
+  const returnTo = `${pathname}${searchParams.size ? `?${searchParams.toString()}` : ""}`
+  const loginHref = `/login?returnTo=${encodeURIComponent(returnTo)}`
+  const registerHref = `/register?returnTo=${encodeURIComponent(returnTo)}`
 
   const handleLogout = async () => {
     try {
@@ -181,13 +188,13 @@ export function SiteHeader({ activeHref = "/" }: SiteHeaderProps) {
               <div className="hidden items-center gap-1 rounded-full border border-[#dce4da] bg-white/75 p-1 md:flex">
                 <Link
                   className="rounded-full px-3 py-1.5 text-xs font-semibold text-brand-3 transition-colors hover:bg-brand-yellow-bg"
-                  href="/login"
+                  href={loginHref}
                 >
                   Log in
                 </Link>
                 <Link
                   className="rounded-full bg-brand-2 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-brand-3"
-                  href="/register"
+                  href={registerHref}
                 >
                   Join
                 </Link>
@@ -409,7 +416,7 @@ export function SiteHeader({ activeHref = "/" }: SiteHeaderProps) {
                   <div className="mt-3 flex items-center gap-2">
                     <Link
                       className="inline-flex items-center gap-1.5 rounded-full bg-brand-2 px-3 py-2 text-[11px] font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5"
-                      href="/register"
+                      href={registerHref}
                       onClick={closeMenu}
                     >
                       Create account{" "}
@@ -421,7 +428,7 @@ export function SiteHeader({ activeHref = "/" }: SiteHeaderProps) {
                     </Link>
                     <Link
                       className="inline-flex items-center gap-1.5 rounded-full border border-white bg-white/70 px-3 py-2 text-[11px] font-semibold text-brand-3"
-                      href="/login"
+                      href={loginHref}
                       onClick={closeMenu}
                     >
                       <SignIn aria-hidden="true" size={13} /> Log in

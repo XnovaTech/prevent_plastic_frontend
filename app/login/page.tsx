@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Leaf, LockKey } from "@phosphor-icons/react"
 import { AuthLayout, AuthPanel } from "@/components/auth/authLayout"
 import { AosInitializer } from "@/components/shared/aosInitializer"
@@ -22,6 +22,7 @@ const labelClassName =
 
 export default function LoginPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { error, isLoading: loading, login } = useAuth()
 
   const [email, setEmail] = useState("")
@@ -32,7 +33,7 @@ export default function LoginPage() {
 
     if (result) {
       const role = getAppRole(result.user)
-      const requestedDestination = new URLSearchParams(window.location.search).get("returnTo")
+      const requestedDestination = searchParams.get("returnTo")
       const returnTo = requestedDestination?.startsWith("/") && !requestedDestination.startsWith("//")
         ? requestedDestination
         : null
@@ -41,6 +42,12 @@ export default function LoginPage() {
       router.push(destination)
     }
   }
+
+  const requestedDestination = searchParams.get("returnTo")
+  const returnTo = requestedDestination?.startsWith("/") && !requestedDestination.startsWith("//")
+    ? requestedDestination
+    : null
+  const registerHref = returnTo ? `/register?returnTo=${encodeURIComponent(returnTo)}` : "/register"
 
   return (
     <AuthLayout>
@@ -138,7 +145,7 @@ export default function LoginPage() {
             Don&apos;t have an account?{" "}
             <Link
               className="font-semibold text-brand-3 hover:text-brand-orange"
-              href="/register"
+              href={registerHref}
             >
               Create one
             </Link>

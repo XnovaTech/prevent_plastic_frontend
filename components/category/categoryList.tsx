@@ -84,7 +84,7 @@ export function CategoryList() {
         <Card className="overflow-hidden rounded-[26px] border-[#e3e9df] bg-white py-0 shadow-none">
           <Table aria-label="Categories">
             <TableHeader>
-              <TableHead id="category">Category</TableHead>
+              <TableHead id="category" isRowHeader>Category</TableHead>
               <TableHead id="slug">Slug</TableHead>
               <TableHead id="description">Description</TableHead>
               <TableHead id="status">Status</TableHead>

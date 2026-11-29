@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { CaretDown, ChatCircleText, PencilSimple, Star, ThumbsUp } from "@phosphor-icons/react"
 
@@ -48,6 +49,8 @@ function RatingPicker({ rating, onChange }: { rating: number; onChange: (rating:
 type Composer = "review" | "comment" | null
 
 export function PublicProductFeedback({ productId }: { productId: number }) {
+  const pathname = usePathname()
+  const loginHref = `/login?returnTo=${encodeURIComponent(pathname)}`
   const user = useAuthStore((state) => state.user)
   const { engagement, error, isLoading, refresh } = useProductEngagement(productId, "public")
   const [isExpanded, setIsExpanded] = useState(false)
@@ -252,7 +255,7 @@ export function PublicProductFeedback({ productId }: { productId: number }) {
                     <div className="mt-3"><Label className="text-[11px] font-semibold text-brand-5">Your rating *</Label><div className="mt-1"><RatingPicker rating={review.rating} onChange={(rating) => setReview({ ...review, rating })} /></div></div>
                     <Input className="mt-3 h-9 rounded-xl border-[#dfe6dc] bg-white text-xs" onChange={(event) => setReview({ ...review, title: event.target.value })} placeholder="Headline (optional)" value={review.title} />
                     <Textarea className="mt-3 min-h-20 rounded-xl border-[#dfe6dc] bg-white text-xs" onChange={(event) => setReview({ ...review, body: event.target.value })} placeholder="Condition, packaging, and the seller…" value={review.body} />
-                    {user ? <Button className="mt-3 h-9 rounded-full bg-brand-2 px-4 text-[11px] text-white" type="submit">{editingReview ? "Save review" : "Post review"}</Button> : <Link className="mt-3 inline-block text-xs font-semibold text-brand-3 underline" href="/login">Sign in to review</Link>}
+                    {user ? <Button className="mt-3 h-9 rounded-full bg-brand-2 px-4 text-[11px] text-white" type="submit">{editingReview ? "Save review" : "Post review"}</Button> : <Link className="mt-3 inline-block text-xs font-semibold text-brand-3 underline" href={loginHref}>Sign in to review</Link>}
                   </form>
                 ) : (
                   <button className="w-full rounded-2xl border border-dashed border-[#d8e5d3] bg-white/65 p-4 text-left transition-colors hover:bg-[#f7faf4]" onClick={() => openPanel("review")} type="button"><p className="text-sm font-semibold text-brand">Share your experience</p><p className="mt-1 text-xs text-brand-gray-3">A quick rating helps this community.</p></button>
@@ -262,7 +265,7 @@ export function PublicProductFeedback({ productId }: { productId: number }) {
                   <form className="rounded-2xl border border-[#e3e9df] bg-white p-4" onSubmit={submitComment}>
                     <p className="text-[10px] font-bold tracking-[0.14em] text-brand-gray-5 uppercase">Join the conversation</p>
                     <Textarea className="mt-3 min-h-20 rounded-xl border-[#dfe6dc] bg-white text-xs" onChange={(event) => setComment(event.target.value)} placeholder="Ask a helpful question or leave a note." value={comment} />
-                    {user ? <Button className="mt-3 h-9 rounded-full bg-brand-2 px-4 text-[11px] text-white" type="submit">{editingComment ? "Save comment" : "Post comment"}</Button> : <Link className="mt-3 inline-block text-xs font-semibold text-brand-3 underline" href="/login">Sign in to comment</Link>}
+                    {user ? <Button className="mt-3 h-9 rounded-full bg-brand-2 px-4 text-[11px] text-white" type="submit">{editingComment ? "Save comment" : "Post comment"}</Button> : <Link className="mt-3 inline-block text-xs font-semibold text-brand-3 underline" href={loginHref}>Sign in to comment</Link>}
                   </form>
                 ) : (
                   <button className="flex w-full items-center gap-2 rounded-2xl border border-[#e3e9df] bg-white/65 p-4 text-left text-xs font-semibold text-brand-3 transition-colors hover:bg-[#f7faf4]" onClick={() => openPanel("comment")} type="button"><ChatCircleText size={17} /> Add a comment</button>

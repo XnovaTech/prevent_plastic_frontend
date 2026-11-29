@@ -43,7 +43,7 @@ export function VendorPaymentManagement() {
       <Card className="overflow-hidden rounded-[26px] border-[#e3e9df] bg-white py-0 shadow-none">
         <Table aria-label="Vendor payments">
           <TableHeader>
-            <TableHead isRowHeader>Vendor order</TableHead>
+            <TableHead isRowHeader>Order number</TableHead>
             <TableHead>Customer</TableHead>
             <TableHead>Method</TableHead>
             <TableHead>Amount</TableHead>
@@ -53,7 +53,7 @@ export function VendorPaymentManagement() {
           <TableBody items={orders}>
             {(order) => (
               <TableRow id={order.id}>
-                <TableCell className="font-semibold text-brand">{order.vendor_order_number}</TableCell>
+                <TableCell className="font-semibold text-brand">{order.order?.order_number ?? order.vendor_order_number}</TableCell>
                 <TableCell>{order.order?.customer?.name ?? "-"}</TableCell>
                 <TableCell className="capitalize">{(order.order?.payment_method ?? "-").replaceAll("_", " ")}</TableCell>
                 <TableCell>Ks {Number(order.grand_total).toLocaleString()}</TableCell>

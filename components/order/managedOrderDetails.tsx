@@ -16,9 +16,9 @@ type Mode = "vendor" | "admin" | "admin-vendor"
 
 const nextStatus: Record<string, string | undefined> = {
   pending: "confirmed",
-  confirmed: "processing",
-  processing: "ready_for_delivery",
-  ready_for_delivery: "shipped",
+  confirmed: "delivered",
+  processing: "delivered",
+  ready_for_delivery: "delivered",
   shipped: "delivered",
 }
 
@@ -71,7 +71,7 @@ export function ManagedOrderDetails({ id, mode }: { id: number; mode: Mode }) {
           {isParentOrder ? "Marketplace order" : "Vendor fulfilment"}
         </p>
         <h2 className="mt-2 font-serif text-4xl tracking-[-.05em] text-brand">
-          {record.order_number ?? record.vendor_order_number}
+          {record.order_number ?? record.order?.order_number ?? record.vendor_order_number}
         </h2>
       </div>
 
@@ -104,7 +104,7 @@ export function ManagedOrderDetails({ id, mode }: { id: number; mode: Mode }) {
         const next = nextStatus[vendorOrder.status]
         return (
           <Card
-            className="rounded-[26px] border-[#e3e9df] bg-white p-6 shadow-none"
+            className="relative rounded-[26px] border-[#e3e9df] bg-white p-6 pb-16 shadow-none"
             key={vendorOrder.id}
           >
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -113,28 +113,15 @@ export function ManagedOrderDetails({ id, mode }: { id: number; mode: Mode }) {
                   {vendorOrder.vendor?.display_name ?? "Vendor order"}
                 </p>
                 <h3 className="mt-1 font-semibold text-brand">
-                  {vendorOrder.vendor_order_number}
+                  {vendorOrder.order?.order_number ?? vendorOrder.vendor_order_number}
                 </h3>
               </div>
               <div className="flex items-center gap-3">
                 <div className="text-right text-sm">
                   <p className="font-semibold text-brand capitalize">
-                    Approval: {vendorOrder.approval_status}
-                  </p>
-                  <p className="mt-1 text-brand-gray-3 capitalize">
-                    Fulfilment: {vendorOrder.status.replaceAll("_", " ")}
+                    {vendorOrder.status === "delivered" ? "Delivery" : vendorOrder.status.replaceAll("_", " ")}
                   </p>
                 </div>
-                {mode === "vendor" &&
-                vendorOrder.approval_status === "pending" ? (
-                  <Button
-                    isDisabled={vendorOrders.isApproving}
-                    onPress={() => void vendorOrders.approve(vendorOrder.id)}
-                    size="sm"
-                  >
-                    Approve
-                  </Button>
-                ) : null}
                 {mode === "vendor" && next ? (
                   <Button
                     isDisabled={vendorOrders.isUpdating}
@@ -146,7 +133,7 @@ export function ManagedOrderDetails({ id, mode }: { id: number; mode: Mode }) {
                     }
                     size="sm"
                   >
-                    Mark {next.replaceAll("_", " ")}
+                    Mark {next === "delivered" ? "delivery" : next.replaceAll("_", " ")}
                   </Button>
                 ) : null}
               </div>
@@ -174,9 +161,7 @@ export function ManagedOrderDetails({ id, mode }: { id: number; mode: Mode }) {
                 </div>
               ))}
             </div>
-            {mode === "vendor" ? (
-              <div className="mt-4 border-t border-[#e3e9df] pt-4"><p className="mb-2 text-xs text-brand-gray-3">Messages are shared only for the products in this vendor order.</p><VendorConversation triggerLabel="Message customer" vendorName={customer?.name ?? "Customer"} vendorOrderId={vendorOrder.id} /></div>
-            ) : null}
+            {mode === "vendor" ? <VendorConversation className="absolute bottom-5 right-5 z-10 mt-0" iconOnly triggerLabel="Open order conversation" vendorName={customer?.name ?? "Customer"} vendorOrderId={vendorOrder.id} /> : null}
           </Card>
         )
       })}

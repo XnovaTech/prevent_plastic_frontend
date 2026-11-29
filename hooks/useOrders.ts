@@ -50,17 +50,6 @@ export function useVendorOrders(enabled = true) {
       ])
     },
   })
-  const approve = useMutation({
-    mutationFn: orderService.approveVendorOrder,
-    onSuccess: async () => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ["vendor-orders"] }),
-        client.invalidateQueries({ queryKey: ["customer-orders"] }),
-        client.invalidateQueries({ queryKey: ["admin-orders"] }),
-        client.invalidateQueries({ queryKey: ["admin-vendor-orders"] }),
-      ])
-    },
-  })
   const updatePayment = useMutation({
     mutationFn: ({ vendorOrderId, status }: { vendorOrderId: number; status: PaymentStatus }) =>
       orderService.updateVendorPayment(vendorOrderId, { status }),
@@ -80,8 +69,6 @@ export function useVendorOrders(enabled = true) {
     error: query.error,
     update: update.mutateAsync,
     isUpdating: update.isPending,
-    approve: approve.mutateAsync,
-    isApproving: approve.isPending,
     updatePayment: updatePayment.mutateAsync,
     isUpdatingPayment: updatePayment.isPending,
   }
@@ -96,9 +83,9 @@ export function useVendorOrder(id: number, enabled = true) {
   })
 }
 
-export function useShipments(enabled = true) {
+export function useShipments(filters: Record<string, string | number> = {}, enabled = true) {
   const client = useQueryClient()
-  const query = useQuery({ queryKey: ["vendor-shipments"], queryFn: () => orderService.shipments(), enabled, refetchInterval: enabled ? 15_000 : false })
+  const query = useQuery({ queryKey: ["vendor-shipments", filters], queryFn: () => orderService.shipments(filters), enabled, refetchInterval: enabled ? 15_000 : false })
   const invalidate = async () => {
     await Promise.all([
       client.invalidateQueries({ queryKey: ["vendor-shipments"] }),

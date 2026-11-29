@@ -51,20 +51,14 @@ export const orderService = {
     )
     return response.data.data
   },
-  async approveVendorOrder(id: number): Promise<VendorOrder> {
-    const response = await api.post<CategoryApiResponse<VendorOrder>>(
-      `/vendor/orders/${id}/approve`
-    )
-    return response.data.data
-  },
   async vendorOrder(id: number): Promise<VendorOrder> {
     const response = await api.get<CategoryApiResponse<VendorOrder>>(
       `/vendor/orders/${id}`
     )
     return response.data.data
   },
-  async shipments(): Promise<Shipment[]> {
-    const response = await api.get<CategoryApiResponse<Shipment[]>>("/vendor/shipments")
+  async shipments(params?: Record<string, string | number>): Promise<Shipment[]> {
+    const response = await api.get<CategoryApiResponse<Shipment[]>>("/vendor/shipments", { params })
     return response.data.data
   },
   async createShipment(input: { vendor_order_id: number; carrier_name?: string; tracking_number?: string; delivery_contact_name?: string; delivery_contact_phone?: string; estimated_delivery_at?: string; delivery_note?: string; status?: ShipmentStatus }): Promise<Shipment> {

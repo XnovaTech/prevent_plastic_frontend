@@ -1,13 +1,17 @@
 "use client"
 
 import Link from "next/link"
+import { useState } from "react"
+import { CaretDown } from "@phosphor-icons/react"
 import { Card } from "@/components/ui/card"
 import { useCustomerOrder } from "@/hooks/useOrders"
 import { resolveMediaUrl } from "@/lib/media"
 import { VendorConversation } from "@/components/order/vendorConversation"
+import { CustomerInvoiceButton } from "@/components/order/customerInvoiceButton"
 
 export function CustomerOrderDetails({ id }: { id: number }) {
   const { data: order, isLoading, error } = useCustomerOrder(id)
+  const [expandedShipmentId, setExpandedShipmentId] = useState<number | null>(null)
 
   if (isLoading) {
     return <p className="text-sm text-brand-gray-3">Loading your order…</p>
@@ -29,13 +33,14 @@ export function CustomerOrderDetails({ id }: { id: number }) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <div>
+      <div className="relative">
         <Link
           className="text-sm font-semibold text-brand-3"
           href="/customer/orders"
         >
           ← Back to orders
         </Link>
+        <div className="absolute top-0 right-0"><CustomerInvoiceButton order={order} /></div>
         <p className="mt-6 text-[10px] font-bold tracking-[.16em] text-brand-gray-3 uppercase">
           Order details
         </p>
@@ -47,9 +52,9 @@ export function CustomerOrderDetails({ id }: { id: number }) {
       <Card className="rounded-[26px] border-[#e3e9df] bg-white p-6 shadow-none">
         <div className="grid gap-4 text-sm sm:grid-cols-3">
           <div>
-            <p className="text-brand-gray-3">Approval status</p>
+            <p className="text-brand-gray-3">Order status</p>
             <p className="mt-1 font-semibold text-brand capitalize">
-              {order.approval_status}
+              {order.status.replaceAll("_", " ")}
             </p>
           </div>
           <div>
@@ -95,7 +100,7 @@ export function CustomerOrderDetails({ id }: { id: number }) {
 
       {order.vendor_orders.map((vendorOrder) => (
         <Card
-          className="rounded-[26px] border-[#e3e9df] bg-white p-6 shadow-none"
+          className="relative rounded-[26px] border-[#e3e9df] bg-white p-6 pb-16 shadow-none"
           key={vendorOrder.id}
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -104,18 +109,14 @@ export function CustomerOrderDetails({ id }: { id: number }) {
                 Vendor order
               </p>
               <h3 className="mt-1 font-semibold text-brand">
-                {vendorOrder.vendor_order_number}
+                {order.order_number}
               </h3>
             </div>
-            <div className="text-right text-sm">
+            <div className="flex flex-wrap items-center justify-end gap-3 text-right text-sm">
               <p className="font-semibold text-brand capitalize">
-                {vendorOrder.approval_status === "approved"
-                  ? "Approved"
-                  : "Pending"}
+                {vendorOrder.status === "delivered" ? "Delivery" : vendorOrder.status.replaceAll("_", " ")}
               </p>
-              <p className="mt-1 text-brand-gray-3 capitalize">
-                Fulfilment: {vendorOrder.status.replaceAll("_", " ")}
-              </p>
+              <button aria-expanded={expandedShipmentId === vendorOrder.id} className="inline-flex h-9 items-center gap-1 rounded-full bg-brand-2 px-3 text-[11px] font-semibold text-white transition-colors hover:bg-brand-3" onClick={() => setExpandedShipmentId((current) => current === vendorOrder.id ? null : vendorOrder.id)} type="button">{expandedShipmentId === vendorOrder.id ? "Hide progress" : "View progress"}<CaretDown aria-hidden="true" className={expandedShipmentId === vendorOrder.id ? "rotate-180 transition-transform" : "transition-transform"} size={14} /></button>
             </div>
           </div>
           <div className="mt-5 divide-y divide-[#e3e9df]">
@@ -176,8 +177,11 @@ export function CustomerOrderDetails({ id }: { id: number }) {
               </div>
             ))}
           </div>
+          {expandedShipmentId === vendorOrder.id ? <>
           {vendorOrder.shipment ? <div className="mt-5 rounded-2xl bg-[#f7f9f4] p-4"><div className="flex flex-wrap justify-between gap-3"><div><p className="text-[10px] font-bold tracking-[.14em] text-brand-gray-3 uppercase">Shipment tracking</p><p className="mt-1 font-semibold text-brand">{vendorOrder.shipment.carrier_name || "Carrier pending"}{vendorOrder.shipment.tracking_number ? " · " + vendorOrder.shipment.tracking_number : ""}</p><p className="mt-1 text-sm capitalize text-brand-light">Current status: {vendorOrder.shipment.status.replaceAll("_", " ")}</p></div><div className="text-sm text-brand-light">{vendorOrder.shipment.estimated_delivery_at ? <p>Expected: {new Date(vendorOrder.shipment.estimated_delivery_at).toLocaleDateString()}</p> : null}{vendorOrder.shipment.delivery_contact_name ? <p>{vendorOrder.shipment.delivery_contact_name} · {vendorOrder.shipment.delivery_contact_phone}</p> : null}</div></div>{vendorOrder.shipment.delivery_note ? <p className="mt-3 text-sm text-brand-light">{vendorOrder.shipment.delivery_note}</p> : null}<ol className="mt-4 space-y-3 border-l border-[#cfe0cf] pl-4">{vendorOrder.shipment.history.map((entry) => <li className="relative text-sm text-brand-light" key={entry.id}><span className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-brand-2" /><p className="font-semibold capitalize text-brand">{entry.status.replaceAll("_", " ")}</p><p className="text-xs text-brand-gray-3">{new Date(entry.created_at).toLocaleString()}</p>{entry.note ? <p className="mt-1">{entry.note}</p> : null}</li>)}</ol></div> : <p className="mt-5 text-sm text-brand-gray-3">Shipment details will appear once the vendor assigns delivery.</p>}
+          </> : null}
           <VendorConversation
+            className="absolute bottom-5 right-5 z-10 mt-0"
             iconOnly
             vendorName={vendorOrder.vendor?.display_name ?? "this vendor"}
             vendorOrderId={vendorOrder.id}

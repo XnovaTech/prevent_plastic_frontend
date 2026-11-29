@@ -5,8 +5,11 @@ import { useState } from "react"
 import { Storefront } from "@phosphor-icons/react"
 
 import { SeedlingIcon } from "@/components/ui/seedlingIcon"
+import { useWishlist } from "@/hooks/useWishlist"
 import { resolveMediaUrl } from "@/lib/media"
+import { notifyError, notifySuccess } from "@/lib/notifications"
 import type { HomeProduct } from "@/mock/homePageMock"
+import { useAuthStore } from "@/stores/authStore"
 
 type ProductCardProps = {
   product: HomeProduct
@@ -32,8 +35,11 @@ export function ProductCard({
   layout = "grid",
   sellerType,
 }: ProductCardProps) {
-  const [saved, setSaved] = useState(false)
   const [imageSrc, setImageSrc] = useState(() => resolveMediaUrl(product.image))
+  const user = useAuthStore((state) => state.user)
+  const { add, isUpdating, items: wishlistItems, remove } = useWishlist()
+  const productId = Number(product.id)
+  const saved = Number.isInteger(productId) && wishlistItems.some((item) => item.id === productId)
   const discount =
     product.originalPrice && product.price < product.originalPrice
       ? Math.round(
@@ -41,6 +47,28 @@ export function ProductCard({
             100
         )
       : 0
+
+  const toggleWishlist = async () => {
+    if (!user) {
+      notifyError("Please sign in to save products to your wishlist.")
+      return
+    }
+    if (!Number.isInteger(productId) || productId < 1) {
+      notifyError("This product cannot be saved right now.")
+      return
+    }
+    try {
+      if (saved) {
+        await remove(productId)
+        notifySuccess(`Removed ${product.name} from your wishlist.`)
+      } else {
+        await add(productId)
+        notifySuccess(`Saved ${product.name} to your wishlist.`)
+      }
+    } catch (error) {
+      notifyError(error)
+    }
+  }
 
   return (
     <article className="group flex h-full min-w-0 flex-col">
@@ -62,7 +90,7 @@ export function ProductCard({
         >
           <img
             alt={`${product.name}, ${product.condition.toLowerCase()} condition`}
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             loading="lazy"
             onError={() => setImageSrc("/products/ceramicPlates.jpg")}
             src={imageSrc}
@@ -106,6 +134,7 @@ export function ProductCard({
                 : `Add ${product.name} to wishlist`
             }
             aria-pressed={saved}
+            disabled={isUpdating}
             className={`absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-full ring-1 backdrop-blur-md transition-[color,background-color,box-shadow,transform] duration-200 outline-none hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
               saved
                 ? "bg-white/80 shadow-[0_4px_14px_-8px_rgba(57,116,91,0.6)] ring-white/80"
@@ -114,7 +143,7 @@ export function ProductCard({
             onClick={(event) => {
               event.preventDefault()
               event.stopPropagation()
-              setSaved((prev) => !prev)
+              void toggleWishlist()
             }}
             type="button"
           >
