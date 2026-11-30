@@ -4,6 +4,7 @@ import type {
   AuthUser,
   LoginInput,
   RegisterInput,
+  UpdateProfileInput,
 } from "@/types/auth"
 import { api } from "@/lib/api"
 
@@ -41,6 +42,11 @@ export const authService = {
   async me(): Promise<AuthUser> {
     const response = await api.get<ApiResponse<AuthUser>>("/auth/me")
 
+    return response.data.data
+  },
+
+  async updateProfile(input: UpdateProfileInput): Promise<AuthUser> {
+    const response = await api.patch<ApiResponse<AuthUser>>("/user", input)
     return response.data.data
   },
 

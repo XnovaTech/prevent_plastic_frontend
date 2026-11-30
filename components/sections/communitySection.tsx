@@ -11,7 +11,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { SectionBrowseLink } from "@/components/shared/sectionBrowseLink"
-import { homePageMock } from "@/mock/homePageMock"
+import { usePublicHomeSliders } from "@/hooks/useHomeSliders"
 
 const merchantToneClasses = {
   sage: "bg-[#e8eee5]",
@@ -21,7 +21,9 @@ const merchantToneClasses = {
 }
 
 export function CommunitySection() {
-  const featured = homePageMock.featuredMerchants.slice(0, 8)
+  const { data: featured = [] } = usePublicHomeSliders("shop")
+
+  if (featured.length === 0) return null
 
   return (
     <section className="py-12 sm:py-14" id="community">
@@ -76,23 +78,23 @@ export function CommunitySection() {
                 className="basis-[82%] pl-3 sm:basis-1/2 sm:pl-4 md:basis-1/3 lg:basis-1/4"
               >
                 <Link
-                  aria-label={`Browse ${merchant.name} shop listings`}
+                  aria-label={`Browse ${merchant.title} shop listings`}
                   className="group flex h-full min-h-[148px] flex-col rounded-[22px] border border-[#e5e9e1] bg-white/70 p-4 shadow-[0_8px_24px_-22px_rgba(38,74,55,0.28)] transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_36px_-22px_rgba(38,74,55,0.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39745b] sm:p-5"
-                  href={`/shop/${merchant.shopSlug}`}
+                  href={merchant.action_url || `/shop/${merchant.metadata?.shop_slug || ""}`}
                 >
                   <div className="flex items-start gap-3">
                     <span
                       aria-hidden="true"
-                      className={`flex size-12 shrink-0 items-center justify-center rounded-[16px] text-sm font-bold text-brand-2 transition-transform duration-200 group-hover:scale-105 ${merchantToneClasses[merchant.tone]}`}
+                      className={`flex size-12 shrink-0 items-center justify-center rounded-[16px] text-sm font-bold text-brand-2 transition-transform duration-200 group-hover:scale-105 ${merchantToneClasses[merchant.metadata?.tone as keyof typeof merchantToneClasses] || merchantToneClasses.sage}`}
                     >
-                      {merchant.initials}
+                      {merchant.metadata?.initials || merchant.title.slice(0, 2).toUpperCase()}
                     </span>
                     <div className="min-w-0 pt-0.5">
                       <h3 className="line-clamp-2 text-sm leading-snug font-semibold text-brand-6">
-                        {merchant.name}
+                        {merchant.title}
                       </h3>
                       <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-brand-gray-4">
-                        {merchant.specialty}
+                        {merchant.description || merchant.metadata?.specialty}
                       </p>
                     </div>
                   </div>
@@ -103,7 +105,7 @@ export function CommunitySection() {
                         className="shrink-0 text-brand-3"
                         size={13}
                       />
-                      <span className="truncate">{merchant.location}</span>
+                      <span className="truncate">{merchant.metadata?.location || "Local seller"}</span>
                     </span>
                     <span className="inline-flex shrink-0 items-center gap-1">
                       <Star
@@ -112,7 +114,7 @@ export function CommunitySection() {
                         size={13}
                         weight="fill"
                       />
-                      {merchant.rating}
+                      {merchant.metadata?.rating || "New"}
                     </span>
                   </div>
                 </Link>

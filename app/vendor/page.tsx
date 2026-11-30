@@ -2,7 +2,6 @@
 
 import {
   ArrowRight,
-  CheckCircle,
   Package,
   Plus,
   ShoppingBagOpen,
@@ -14,12 +13,17 @@ import { LinkButton } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { useVendorOrders } from "@/hooks/useOrders"
 import { useProducts } from "@/hooks/useProducts"
+import { DashboardBars, DashboardDonut } from "@/components/dashboard/dashboardCharts"
 
 export default function VendorPage() {
   const { orders } = useVendorOrders()
   const { products } = useProducts()
   const activeProducts = products.filter((product) => product.status === "active")
   const pendingOrders = orders.filter((order) => order.status === "pending").length
+  const confirmedOrders = orders.filter((order) => order.status === "confirmed").length
+  const deliveredOrders = orders.filter((order) => order.status === "delivered").length
+  const orderValue = orders.reduce((total, order) => total + Number(order.grand_total), 0)
+  const largestStatusCount = Math.max(orders.length, 1)
   const stats = [
     { label: "Products", value: String(products.length), note: `${activeProducts.length} active`, icon: TrendUp },
     { label: "Active products", value: String(activeProducts.length), note: `${products.length - activeProducts.length} need attention`, icon: Package },
@@ -79,50 +83,40 @@ export default function VendorPage() {
           </Card>
         ))}
       </section>
+      <section className="mt-8 grid gap-6 xl:grid-cols-[1.18fr_.82fr]">
+        <Card className="rounded-[26px] border border-[#e4e9df] bg-white shadow-none"><CardContent className="p-6"><p className="text-[10px] font-bold tracking-[.14em] text-brand-gray-3 uppercase">Order pulse</p><h2 className="mt-1 text-xl font-bold text-brand">Your fulfilment flow</h2><DashboardBars data={[{ key: "pending", label: "Pending", value: pendingOrders, color: "var(--brand-orange)" }, { key: "confirmed", label: "Confirmed", value: confirmedOrders, color: "var(--brand-3)" }, { key: "delivered", label: "Delivered", value: deliveredOrders, color: "var(--brand-2)" }]} /></CardContent></Card>
+        <Card className="rounded-[26px] border border-[#e4e9df] bg-white shadow-none"><CardContent className="p-6"><p className="text-[10px] font-bold tracking-[.14em] text-brand-gray-3 uppercase">Catalogue health</p><h2 className="mt-1 text-xl font-bold text-brand">Your listings</h2><DashboardDonut valueLabel="products" data={[{ key: "active", label: "Active", value: activeProducts.length, color: "var(--brand-2)" }, { key: "attention", label: "Need attention", value: products.length - activeProducts.length, color: "var(--brand-orange)" }]} /></CardContent></Card>
+      </section>
       <section className="mt-8 grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <Card className="rounded-[24px] border border-[#e4e9df] bg-white shadow-none">
           <div className="flex items-center justify-between border-b border-[#edf0ea] px-6 py-5">
             <div>
               <p className="text-[10px] font-bold tracking-[0.14em] text-brand-gray-3 uppercase">
-                Your latest activity
+                Live fulfilment
               </p>
               <h2 className="mt-1 text-lg font-bold text-brand">
-                Shop checklist
+                Order progress
               </h2>
             </div>
-            <Badge variant="outline">2 of 4 done</Badge>
+            <Badge variant="outline">{orders.length} total</Badge>
           </div>
           <CardContent className="p-6">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-3 rounded-2xl bg-brand-yellow-bg px-4 py-3 text-sm font-semibold text-brand-3">
-                <CheckCircle size={19} weight="fill" /> Add your first shop
-                cover
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl bg-brand-yellow-bg px-4 py-3 text-sm font-semibold text-brand-3">
-                <CheckCircle size={19} weight="fill" /> Add your contact details
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl border border-[#e4e9df] px-4 py-3 text-sm font-semibold text-brand-light">
-                <span className="size-[19px] rounded-full border border-[#cfd9cd]" />{" "}
-                Add three more products
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl border border-[#e4e9df] px-4 py-3 text-sm font-semibold text-brand-light">
-                <span className="size-[19px] rounded-full border border-[#cfd9cd]" />{" "}
-                Share your shop link
-              </div>
+            <div className="space-y-5">
+              {[{ label: "Pending", value: pendingOrders, color: "bg-brand-orange" }, { label: "Confirmed", value: confirmedOrders, color: "bg-brand-3" }, { label: "Delivered", value: deliveredOrders, color: "bg-brand-2" }].map(({ label, value, color }) => <div key={label}><div className="mb-2 flex items-center justify-between text-sm"><span className="font-medium text-brand">{label}</span><span className="text-brand-gray-3">{value}</span></div><div className="h-2 overflow-hidden rounded-full bg-[#edf0ea]"><div className={`h-full rounded-full ${color}`} style={{ width: `${(value / largestStatusCount) * 100}%` }} /></div></div>)}
             </div>
           </CardContent>
         </Card>
         <Card className="rounded-[24px] border border-[#e4e9df] bg-white shadow-none">
           <CardContent className="p-6">
             <p className="text-[10px] font-bold tracking-[0.14em] text-brand-gray-3 uppercase">
-              Helpful next step
+              Shop performance
             </p>
             <h2 className="mt-1 text-lg font-bold text-brand">
-              Fresh listings get noticed.
+              {`Ks ${orderValue.toLocaleString()}`} in order value.
             </h2>
             <p className="mt-3 text-sm leading-6 text-brand-light">
-              Clear photos and a short, honest description help buyers know what
-              makes each piece special.
+              Your latest orders and product count are updated directly from
+              your marketplace data.
             </p>
             <LinkButton
               className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-brand-3 hover:text-brand-orange"

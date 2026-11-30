@@ -23,6 +23,12 @@ export type LoginInput = {
   password: string
 }
 
+export type UpdateProfileInput = {
+  name: string
+  email: string
+  phone?: string | null
+}
+
 export type RegisterInput = {
   name: string
   email: string

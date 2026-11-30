@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, Pause, Play } from "@phosphor-icons/react"
 
@@ -11,7 +10,9 @@ import {
 } from "@/components/ui/carousel"
 import { Button } from "@/components/ui/button"
 import { useHeroSlider } from "@/hooks/useHeroSlider"
-import { homePageMock } from "@/mock/homePageMock"
+import { usePublicHomeSliders } from "@/hooks/useHomeSliders"
+import { resolveMediaUrl } from "@/lib/media"
+import { defaultSliderImage } from "@/types/homeSlider"
 
 const heroCarouselOptions = {
   align: "start" as const,
@@ -20,6 +21,7 @@ const heroCarouselOptions = {
 }
 
 export function HomeHeroSlider() {
+  const { data: slides = [] } = usePublicHomeSliders("hero")
   const {
     activeIndex,
     api,
@@ -31,7 +33,9 @@ export function HomeHeroSlider() {
     setIsAutoPlayPaused,
     setIsFocused,
     setIsHovered,
-  } = useHeroSlider(homePageMock.hero.slides.length)
+  } = useHeroSlider(slides.length)
+
+  if (slides.length === 0) return null
 
   return (
     <section
@@ -64,24 +68,24 @@ export function HomeHeroSlider() {
             aria-live={isPaused ? "polite" : "off"}
             className="-ml-0"
           >
-            {homePageMock.hero.slides.map((slide, index) => {
+            {slides.map((slide, index) => {
               const HeadingTag = activeIndex === index ? "h1" : "h2"
 
               return (
                 <CarouselItem
                   aria-hidden={activeIndex !== index}
-                  aria-label={`${index + 1} of ${homePageMock.hero.slides.length}: ${slide.heading} ${slide.highlight}`}
+                  aria-label={`${index + 1} of ${slides.length}: ${slide.title} ${slide.highlight ?? ""}`}
                   className="pl-0"
                   inert={activeIndex !== index}
                   key={slide.id}
                 >
                   <div
-                    className={`relative grid min-h-[400px] grid-cols-1 items-center gap-4 px-5 py-5 sm:px-8 md:min-h-[385px] md:grid-cols-[1.08fr_0.92fr] md:gap-7 md:px-12 md:py-8 ${slide.background}`}
+                    className={`relative grid min-h-[400px] grid-cols-1 items-center gap-4 px-5 py-5 sm:px-8 md:min-h-[385px] md:grid-cols-[1.08fr_0.92fr] md:gap-7 md:px-12 md:py-8 ${slide.metadata?.background === "peach" ? "bg-[#f8ebe5]" : slide.metadata?.background === "butter" ? "bg-[#f5f1df]" : "bg-[#eef2e8]"}`}
                   >
                     <div className="relative z-10 max-w-[620px]">
                     
                       <HeadingTag className="mt-4 font-serif text-[38px] leading-[1.02] tracking-[-0.055em] text-brand sm:text-[46px] md:mt-5 md:text-[52px] lg:text-[60px]">
-                        {slide.heading}
+                        {slide.title}
                         <br />
                         <span className="relative inline-block text-[#39745b] italic">
                           {slide.highlight}
@@ -93,25 +97,18 @@ export function HomeHeroSlider() {
                       </p>
                       <Link
                         className="mt-4 inline-flex h-10 items-center gap-3 rounded-full bg-brand-2 px-4 text-[11px] font-bold text-white transition-transform hover:-translate-y-0.5 sm:mt-5 sm:h-11 sm:px-5 sm:text-xs"
-                        href={slide.actionHref}
+                        href={slide.action_url || "/products"}
                       >
-                        {slide.actionLabel}
+                        {slide.action_label || "Explore"}
                         <span className="flex size-6 items-center justify-center rounded-full bg-[#d9f09b] text-brand-2">
                           <ArrowRight aria-hidden="true" size={14} />
                         </span>
                       </Link>
                     </div>
                     <div className="relative mx-auto h-[126px] w-full max-w-[510px] overflow-hidden rounded-[20px] bg-white/50 sm:h-[160px] md:h-[285px] md:max-w-none md:rounded-[24px]">
-                      <Image
-                        alt={slide.imageAlt}
-                        className="object-cover"
-                        fill
-                        preload={index === 0}
-                        sizes="(max-width: 767px) 90vw, (max-width: 1200px) 42vw, 520px"
-                        src={slide.image}
-                      />
+                      <img alt={slide.image_alt || slide.title} className="size-full object-cover" src={resolveMediaUrl(slide.image || defaultSliderImage("hero"))} />
                       <span className="absolute right-3 bottom-3 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[9px] font-semibold tracking-[0.1em] text-[#365b49] uppercase backdrop-blur sm:right-4 sm:bottom-4 sm:px-3.5 sm:py-2 sm:text-[10px]">
-                        {slide.imageLabel}
+                        {slide.image_label}
                       </span>
                     </div>
                   </div>
@@ -152,7 +149,7 @@ export function HomeHeroSlider() {
             </Button>
           </div>
           <div aria-label="Choose a featured story" className="flex gap-1.5">
-            {homePageMock.hero.slides.map((slide, index) => (
+          {slides.map((slide, index) => (
               <button
                 aria-label={`Go to story ${index + 1}`}
                 aria-pressed={activeIndex === index}
@@ -188,7 +185,7 @@ export function HomeHeroSlider() {
             </Button>
             <span className="w-[46px] text-right text-[10px] font-medium text-[#77817a]">
               {String(activeIndex + 1).padStart(2, "0")} /{" "}
-              {String(homePageMock.hero.slides.length).padStart(2, "0")}
+          {String(slides.length).padStart(2, "0")}
             </span>
           </div>
         </div>

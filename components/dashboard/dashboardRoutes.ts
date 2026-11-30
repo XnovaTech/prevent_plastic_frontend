@@ -5,34 +5,44 @@ export const adminRoutes: DashboardNavItem[] = [
   {
     href: "/admin/orders",
     label: "Order Management",
-    icon: "package",
+    icon: "orders",
     children: [
-      { href: "/admin/orders", label: "Customer Orders", icon: "package" },
-      { href: "/admin/vendor-orders", label: "Vendor Orders", icon: "package" },
+      { href: "/admin/orders", label: "Customer Orders", icon: "orders" },
+      { href: "/admin/vendor-orders", label: "Vendor Orders", icon: "orders" },
     ],
   },
-  { href: "/admin/payments", label: "Payments", icon: "package" },
+  { href: "/admin/payments", label: "Payments", icon: "payment" },
   {
     href: "/admin/vendors",
     label: "Vendors",
     icon: "storefront",
     children: [
+      { href: "/admin/vendors/dashboard", label: "Vendor Dashboard", icon: "chart" },
       { href: "/admin/vendors", label: "Vendor List", icon: "storefront" },
       { href: "/admin/vendors/create", label: "Create Vendor", icon: "storefront" },
     ],
   },
   { href: "/admin/about", label: "About Us", icon: "heart" },
   { href: "/admin/categories", label: "Categories", icon: "tag" },
-  { href: "/admin/products", label: "Products", icon: "package" },
+  { href: "/admin/products", label: "Products", icon: "product" },
+  {
+    href: "/admin/sliders/hero",
+    label: "Sliders",
+    icon: "sliders",
+    children: [
+      { href: "/admin/sliders/hero", label: "Home page slider", icon: "sliders" },
+      { href: "/admin/sliders/shop", label: "Shop slider", icon: "sliders" },
+    ],
+  },
   {
     href: "/admin/blog",
     label: "Blog Management",
-    icon: "tag",
+    icon: "blog",
     children: [
       {
         href: "/admin/blog",
         label: "Blog page",
-        icon: "tag",
+        icon: "blog",
       },
       {
         href: "/admin/blog/categories",
@@ -51,18 +61,18 @@ export const adminRoutes: DashboardNavItem[] = [
 
 export const vendorRoutes: DashboardNavItem[] = [
   { href: "/vendor", label: "Overview", icon: "chart" },
-  { href: "/vendor/orders", label: "Orders", icon: "package" },
+  { href: "/vendor/orders", label: "Orders", icon: "orders" },
   {
     href: "/vendor/shipments",
     label: "Shipment Management",
-    icon: "package",
+    icon: "shipment",
     children: [
-      { href: "/vendor/shipments", label: "Shipment List", icon: "package" },
-      { href: "/vendor/shipments/create", label: "Create Shipment", icon: "package" },
+      { href: "/vendor/shipments", label: "Shipment List", icon: "shipment" },
+      { href: "/vendor/shipments/create", label: "Create Shipment", icon: "shipment" },
     ],
   },
-  { href: "/vendor/payments", label: "Payments", icon: "package" },
-  { href: "/vendor/products", label: "Products", icon: "package" },
+  { href: "/vendor/payments", label: "Payments", icon: "payment" },
+  { href: "/vendor/products", label: "Products", icon: "product" },
   { href: "/vendor/profile", label: "Shop profile", icon: "storefront" },
   {
     href: "/vendor/settings",
@@ -74,8 +84,8 @@ export const vendorRoutes: DashboardNavItem[] = [
 
 export const customerRoutes: DashboardNavItem[] = [
   { href: "/customer", label: "Overview", icon: "chart" },
-  { href: "/customer/orders", label: "Orders", icon: "package" },
-  { href: "/customer/deliveries", label: "Deliveries", icon: "package" },
+  { href: "/customer/orders", label: "Orders", icon: "orders" },
+  { href: "/customer/deliveries", label: "Deliveries", icon: "shipment" },
   { href: "/customer/wishlist", label: "Wishlist", icon: "heart" },
-  { href: "/customer/addresses", label: "Addresses", icon: "map-pin" },
+  { href: "/customer/addresses", label: "Profile", icon: "users" },
 ]

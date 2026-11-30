@@ -6,15 +6,21 @@ import { usePathname } from "next/navigation"
 import {
   CaretDown,
   ChartLineUp,
+  CreditCard,
+  Cube,
   GearSix,
   Heart,
   Leaf,
   List,
   MapPin,
+  Newspaper,
   Package,
+  Receipt,
   SignOut,
+  SlidersHorizontal,
   Storefront,
   Tag,
+  Truck,
   UsersThree,
   X,
 } from "@phosphor-icons/react/dist/ssr"
@@ -35,6 +41,12 @@ export type DashboardNavItem = {
 
 export type DashboardIconName =
   | "chart"
+  | "orders"
+  | "payment"
+  | "product"
+  | "shipment"
+  | "sliders"
+  | "blog"
   | "gear"
   | "heart"
   | "map-pin"
@@ -45,6 +57,12 @@ export type DashboardIconName =
 
 const iconMap: Record<DashboardIconName, ElementType> = {
   chart: ChartLineUp,
+  orders: Receipt,
+  payment: CreditCard,
+  product: Cube,
+  shipment: Truck,
+  sliders: SlidersHorizontal,
+  blog: Newspaper,
   gear: GearSix,
   heart: Heart,
   "map-pin": MapPin,

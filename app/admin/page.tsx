@@ -8,6 +8,7 @@ import {
 
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
+import { AdminDashboardExperience } from "@/components/dashboard/adminDashboardExperience"
 
 const stats = [
   {
@@ -32,6 +33,8 @@ const stats = [
 ]
 
 export default function AdminPage() {
+  return <AdminDashboardExperience />
+
   return (
     <div className="mx-auto max-w-[1280px]">
       <section className="relative overflow-hidden rounded-[28px] bg-[#f0eef8] px-6 py-7 sm:px-8 sm:py-9">

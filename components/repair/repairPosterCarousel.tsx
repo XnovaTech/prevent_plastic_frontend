@@ -1,7 +1,7 @@
 "use client"
 
-import Image from "next/image"
 import { useCallback, useState } from "react"
+import { useRouter } from "next/navigation"
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,17 +12,35 @@ import {
   Phone,
   Tag,
 } from "@phosphor-icons/react"
-import { Autoplay, EffectCoverflow, Keyboard } from "swiper/modules"
+import { EffectCoverflow, Keyboard, Mousewheel } from "swiper/modules"
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react"
 
 import "swiper/css"
 import "swiper/css/effect-coverflow"
 
 import { Button } from "@/components/ui/button"
+import { usePublicHomeSliders } from "@/hooks/useHomeSliders"
+import { defaultSliderImage } from "@/types/homeSlider"
+import { resolveMediaUrl } from "@/lib/media"
 
-import { repairShops, type RepairShop } from "@/mock/repairShopsMock"
+type RepairSlider = {
+  id: number
+  name: string
+  description: string
+  image: string
+  size: string
+  category: string
+  city: string
+  address: string
+  phone: string
+  priceRange: string
+  social: string
+  contact: string
+  mapUrl: string
+  shopUrl: string
+}
 
-const sizeTone: Record<RepairShop["size"], string> = {
+const sizeTone: Record<string, string> = {
   Small: "bg-[#e8f1e3] text-[#38684f]",
   Medium: "bg-[#f0ebf8] text-[#695381]",
   Large: "bg-[#f9e8df] text-[#a65e46]",
@@ -46,10 +64,31 @@ const ctaFocusClassName =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2"
 
 export function RepairPosterCarousel() {
+  const router = useRouter()
+  const { data: sliders = [] } = usePublicHomeSliders("shop")
   const [swiper, setSwiper] = useState<SwiperClass | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
-  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [expandedId, setExpandedId] = useState<number | null>(null)
 
+  const repairShops: RepairSlider[] = sliders.map((slider) => {
+    const metadata = slider.metadata || {}
+    return {
+      id: slider.id,
+      name: slider.title,
+      description: slider.description || "No description has been added yet.",
+      image: resolveMediaUrl(slider.image || defaultSliderImage("shop")),
+      size: metadata.size || "Small",
+      category: metadata.category || "Repair & reuse",
+      city: metadata.location || "Myanmar",
+      address: metadata.address || "Address will be shared soon.",
+      phone: metadata.phone || "",
+      priceRange: metadata.price_range || "Price on request",
+      social: metadata.social || "",
+      contact: metadata.contact || "",
+      mapUrl: metadata.map_url || "#",
+      shopUrl: slider.action_url || "",
+    }
+  })
   const total = repairShops.length
   const totalLabel = String(total).padStart(2, "0")
 
@@ -57,6 +96,8 @@ export function RepairPosterCarousel() {
     (index: number) => String(index + 1).padStart(2, "0"),
     []
   )
+
+  if (repairShops.length === 0) return null
 
   return (
     <section aria-labelledby="repair-shops-title" className="mt-12 sm:mt-16">
@@ -111,11 +152,6 @@ export function RepairPosterCarousel() {
       </div>
 
       <Swiper
-        autoplay={{
-          delay: 3500,
-          disableOnInteraction: false,
-          pauseOnMouseEnter: true,
-        }}
         breakpoints={{
           640: { slidesPerView: 2.6, spaceBetween: 16 },
           1024: { slidesPerView: 3.4, spaceBetween: 20 },
@@ -130,29 +166,33 @@ export function RepairPosterCarousel() {
           stretch: 0,
         }}
         effect="coverflow"
-        grabCursor
         keyboard={{ enabled: true }}
-        loop
-        modules={[Autoplay, EffectCoverflow, Keyboard]}
+        loop={false}
+        mousewheel={{ forceToAxis: true, releaseOnEdges: true, sensitivity: 0.8 }}
+        modules={[EffectCoverflow, Keyboard, Mousewheel]}
         onSlideChange={(instance) => setActiveIndex(instance.realIndex)}
         onSwiper={setSwiper}
         slidesPerView={1.6}
         spaceBetween={12}
       >
         {repairShops.map((shop, index) => (
-          <SwiperSlide className="!h-auto" key={shop.id}>
+          <SwiperSlide className="!h-auto self-start" key={shop.id}>
             {({ isActive }) => {
               const isExpanded = expandedId === shop.id
 
               return (
                 <article
-                  className={`group relative flex h-full flex-col overflow-hidden rounded-[22px] bg-white transition-all duration-300 ${
+                  className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-[22px] bg-white transition-all duration-300 ${
                     isActive
                       ? "-translate-y-1 border border-brand-2/30 shadow-[0_30px_60px_-26px_rgba(23,78,70,0.6)] ring-1 ring-brand-2/20"
                       : "border border-white/70 shadow-[0_14px_34px_-20px_rgba(27,65,56,0.45)] hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-22px_rgba(27,65,56,0.55)]"
                   }`}
                   onFocusCapture={() => {
                     if (!isActive) swiper?.slideToLoop(index)
+                  }}
+                  onClick={(event) => {
+                    if ((event.target as HTMLElement).closest("a, button") || !shop.shopUrl) return
+                    router.push(shop.shopUrl)
                   }}
                 >
                   {isActive && (
@@ -163,13 +203,11 @@ export function RepairPosterCarousel() {
                   )}
 
                   <div className="relative aspect-[5/3] w-full shrink-0 overflow-hidden bg-[#e8eee5]">
-                    <Image
+                    <img
                       alt={shop.name}
-                      className={`object-cover transition-transform duration-700 ${
+                      className={`size-full object-cover transition-transform duration-700 ${
                         isActive ? "scale-[1.03]" : "group-hover:scale-[1.06]"
                       }`}
-                      fill
-                      sizes="(max-width: 640px) 60vw, (max-width: 1024px) 36vw, 300px"
                       src={shop.image}
                     />
 
@@ -231,7 +269,7 @@ export function RepairPosterCarousel() {
 
                     <button
                       aria-expanded={isExpanded}
-                      className="inline-flex w-fit items-center gap-1 text-[10px] font-bold text-brand-3 transition-colors hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2"
+                      className="inline-flex w-fit cursor-pointer items-center gap-1 text-[10px] font-bold text-brand-3 transition-colors hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2"
                       onClick={() => setExpandedId(isExpanded ? null : shop.id)}
                       type="button"
                     >
@@ -266,36 +304,36 @@ export function RepairPosterCarousel() {
                     )}
 
                     <div className="mt-auto flex flex-col gap-2 border-t border-[#e9ede6] pt-3">
-                      <div className="flex items-start gap-2">
+                      <div className="flex min-h-5 items-start gap-2">
                         <span
                           aria-hidden="true"
                           className={`${metaIconClassName} mt-0.5`}
                         >
                           <MapPin size={11} weight="fill" />
                         </span>
-                        <span className="line-clamp-2 text-[10.5px] leading-4 text-brand-light">
+                        <span className="line-clamp-2 pt-0.5 text-[10.5px] leading-4 text-brand-light">
                           {shop.address}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span aria-hidden="true" className={metaIconClassName}>
+                      <div className="flex min-h-5 items-start gap-2">
+                        <span aria-hidden="true" className={`${metaIconClassName} mt-0.5`}>
                           <Phone size={11} weight="fill" />
                         </span>
                         <a
-                          className="text-[10.5px] font-semibold text-brand-3 transition-colors hover:text-brand-orange"
+                          className="pt-0.5 text-[10.5px] leading-4 font-semibold text-brand-3 transition-colors hover:text-brand-orange"
                           href={`tel:${shop.phone.replace(/\s/g, "")}`}
                         >
                           {shop.phone}
                         </a>
                       </div>
-                      <div className="flex items-start gap-2">
+                      <div className="flex min-h-5 items-start gap-2">
                         <span
                           aria-hidden="true"
                           className={`${metaIconClassName} mt-0.5`}
                         >
                           <Tag size={11} weight="fill" />
                         </span>
-                        <span className="line-clamp-2 text-[10.5px] leading-4 text-brand-light">
+                        <span className="line-clamp-2 pt-0.5 text-[10.5px] leading-4 text-brand-light">
                           {shop.priceRange}
                         </span>
                       </div>
@@ -325,7 +363,10 @@ export function RepairPosterCarousel() {
                     <button
                       aria-label={`Bring ${shop.name} to the front`}
                       className="absolute inset-0 z-10 flex cursor-pointer items-center justify-center rounded-[22px] bg-transparent outline-none"
-                      onClick={() => swiper?.slideToLoop(index)}
+                      onClick={() => {
+                        if (shop.shopUrl) router.push(shop.shopUrl)
+                        else swiper?.slideToLoop(index)
+                      }}
                       tabIndex={-1}
                       type="button"
                     >

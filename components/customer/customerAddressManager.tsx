@@ -1,41 +1,25 @@
 "use client"
 
-import { useEffect, useState, type FormEvent } from "react"
-import { useRouter } from "next/navigation"
+import { useState, type FormEvent } from "react"
+import { EnvelopeSimple, MapPin, PencilSimple, Phone } from "@phosphor-icons/react/dist/ssr"
 
 import { useAddresses } from "@/hooks/useAddresses"
+import { useCustomerProfile } from "@/hooks/useCustomerProfile"
+import { notifyError, notifySuccess } from "@/lib/notifications"
+import { useAuthStore } from "@/stores/authStore"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import type { UserAddress } from "@/types/address"
 
 export function CustomerAddressManager() {
   const { addresses, create, update, isSaving } = useAddresses()
-  const router = useRouter()
-  const [error, setError] = useState("")
-  const [success, setSuccess] = useState("")
+  const user = useAuthStore((state) => state.user)
+  const { updateProfile, isSavingProfile } = useCustomerProfile()
   const [editing, setEditing] = useState<UserAddress | null>(null)
-  const [safeReturnTo, setSafeReturnTo] = useState<string | null>(null)
-
-  useEffect(() => {
-    const requestedDestination = new URLSearchParams(window.location.search).get(
-      "returnTo"
-    )
-
-    if (
-      requestedDestination?.startsWith("/") &&
-      !requestedDestination.startsWith("//")
-    ) {
-      setSafeReturnTo(requestedDestination)
-    }
-  }, [])
+  const [isEditingProfile, setIsEditingProfile] = useState(false)
+  const [isAddressFormOpen, setIsAddressFormOpen] = useState(false)
+  const primaryAddress = addresses.find((address) => address.is_default) ?? addresses[0]
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -63,25 +47,73 @@ export function CustomerAddressManager() {
         await create({ ...input, is_default: addresses.length === 0 })
       }
       formElement.reset()
-      setError("")
       setEditing(null)
-      setSuccess(
+      setIsAddressFormOpen(false)
+      notifySuccess(
         editing
           ? "Your delivery address has been updated."
           : "Your delivery address has been saved."
       )
     } catch {
-      setError("Unable to save this address. Please try again.")
+      notifyError("Unable to save this address. Please try again.")
+    }
+  }
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const name = String(form.get("name") ?? "").trim()
+    const email = String(form.get("email") ?? "").trim()
+
+    if (!name || !email) {
+      notifyError("Name and email address are required.")
+      return
+    }
+
+    try {
+      await updateProfile({
+        name,
+        email,
+        phone: String(form.get("phone") ?? "").trim() || null,
+      })
+      setIsEditingProfile(false)
+      notifySuccess("Customer profile saved.")
+    } catch (error) {
+      notifyError(error, "Unable to save your profile. Please try again.")
     }
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[10px] font-bold tracking-[.16em] text-brand-gray-3 uppercase">Your account</p>
+          <h1 className="mt-2 font-serif text-4xl tracking-[-.05em] text-brand">Customer profile.</h1>
+        </div>
+        {!isEditingProfile ? (
+          <Button className="bg-brand-2 text-white" onPress={() => setIsEditingProfile(true)} type="button">
+            <PencilSimple size={17} /> Edit profile
+          </Button>
+        ) : null}
+      </div>
+      {isEditingProfile ? (
+        <form className="rounded-[26px] border border-[#e3e9df] bg-white p-6 sm:p-8" onSubmit={saveProfile}>
+          <div className="flex items-center justify-between gap-4"><div><h2 className="text-xl font-bold text-brand">Profile information</h2><p className="mt-1 text-sm text-brand-light">Update your account details.</p></div><Button onPress={() => setIsEditingProfile(false)} type="button" variant="outline">Cancel</Button></div>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <label><Label>Name *</Label><Input className="mt-1" defaultValue={user?.name ?? ""} name="name" required /></label>
+            <label><Label>Email address *</Label><Input className="mt-1" defaultValue={user?.email ?? ""} name="email" required type="email" /></label>
+            <label><Label>Phone</Label><Input className="mt-1" defaultValue={user?.phone ?? ""} name="phone" type="tel" /></label>
+          </div>
+          <Button className="mt-6 bg-brand-2 text-white" isDisabled={isSavingProfile} type="submit">{isSavingProfile ? "Saving…" : "Save profile"}</Button>
+        </form>
+      ) : (
+        <section className="overflow-hidden rounded-[28px] border border-[#e3e9df] bg-white">
+          <div className="h-28 bg-[#edf5e9] sm:h-36" />
+          <div className="p-6 sm:p-8"><div className="-mt-16 flex flex-col gap-5 sm:-mt-20 sm:flex-row sm:items-end sm:justify-between"><span className="flex size-24 items-center justify-center rounded-[28px] border-4 border-white bg-brand-yellow-bg text-3xl font-bold text-brand-3 shadow-sm">{user?.name?.trim().charAt(0).toUpperCase() || "C"}</span><span className="rounded-full bg-[#f0eef8] px-4 py-2 text-xs font-semibold text-brand-4">Customer account</span></div><h2 className="mt-6 text-2xl font-bold text-brand">{user?.name || "Customer"}</h2><dl className="mt-8 grid gap-6 border-t border-[#edf0ea] pt-6 sm:grid-cols-2"><div className="flex gap-3"><EnvelopeSimple className="mt-0.5 text-brand-3" size={20} /><div><dt className="text-sm text-brand-gray-3">Email</dt><dd className="mt-1 font-semibold text-brand">{user?.email || "—"}</dd></div></div><div className="flex gap-3"><Phone className="mt-0.5 text-brand-3" size={20} /><div><dt className="text-sm text-brand-gray-3">Phone</dt><dd className="mt-1 font-semibold text-brand">{user?.phone || "Not added yet"}</dd></div></div><div className="flex gap-3 sm:col-span-2"><MapPin className="mt-0.5 text-brand-3" size={20} /><div><dt className="text-sm text-brand-gray-3">Address</dt><dd className="mt-1 max-w-2xl font-semibold leading-6 text-brand">{primaryAddress ? [primaryAddress.address_line_1, primaryAddress.address_line_2, primaryAddress.township, primaryAddress.city, primaryAddress.state_region, primaryAddress.country].filter(Boolean).join(", ") : "No address saved yet."}</dd></div></div></dl></div>
+        </section>
+      )}
       <section className="rounded-[26px] border border-[#e3e9df] bg-white p-6">
-        <p className="text-[10px] font-bold tracking-[.16em] text-brand-gray-3 uppercase">
-          Delivery details
-        </p>
-        <h2 className="mt-2 font-serif text-3xl text-brand">Saved addresses</h2>
+        <h3 className="text-lg font-bold text-brand">Saved delivery addresses</h3>
         <div className="mt-5 space-y-3">
           {addresses.length ? (
             addresses.map((address) => (
@@ -112,7 +144,10 @@ export function CustomerAddressManager() {
                 ) : null}
                 <Button
                   className="mt-3"
-                  onPress={() => setEditing(address)}
+                  onPress={() => {
+                    setEditing(address)
+                    setIsAddressFormOpen(true)
+                  }}
                   size="sm"
                   type="button"
                   variant="outline"
@@ -122,13 +157,15 @@ export function CustomerAddressManager() {
               </article>
             ))
           ) : (
-            <p className="text-sm text-brand-gray-3">
-              Add a delivery address before placing your first order.
-            </p>
+            <div>
+              <p className="text-sm text-brand-gray-3">Add a delivery address before placing your first order.</p>
+              <Button className="mt-4" onPress={() => setIsAddressFormOpen(true)} size="sm" type="button" variant="outline">Add address</Button>
+            </div>
           )}
+          {addresses.length ? <Button className="mt-4" onPress={() => { setEditing(null); setIsAddressFormOpen(true) }} size="sm" type="button" variant="outline">Add another address</Button> : null}
         </div>
       </section>
-      <form
+      {isAddressFormOpen ? <form
         className="rounded-[26px] border border-[#e3e9df] bg-white p-6"
         key={editing?.id ?? "new"}
         onSubmit={save}
@@ -225,7 +262,6 @@ export function CustomerAddressManager() {
             />
           </label>
         </div>
-        {error ? <p className="mt-4 text-sm text-red-700">{error}</p> : null}
         <Button
           className="mt-5 bg-brand-2 text-white"
           isDisabled={isSaving}
@@ -233,38 +269,7 @@ export function CustomerAddressManager() {
         >
           {isSaving ? "Saving…" : "Save address"}
         </Button>
-      </form>
-      {success ? (
-        <Dialog
-          className="border border-[#d8e5d3] bg-[#fdfefa] text-brand"
-          isOpen
-          onOpenChange={(isOpen) => {
-            if (!isOpen) setSuccess("")
-          }}
-        >
-          <DialogHeader>
-            <p className="text-[10px] font-bold tracking-[0.16em] text-brand-gray-3 uppercase">
-              Delivery address saved
-            </p>
-            <DialogTitle className="font-serif text-3xl text-brand">
-              You&apos;re ready to check out.
-            </DialogTitle>
-            <DialogDescription className="text-brand-light">
-              {success}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button onPress={() => router.push("/")} variant="outline">
-              Back to website
-            </Button>
-            {safeReturnTo ? (
-              <Button onPress={() => router.push(safeReturnTo)}>
-                Return to checkout
-              </Button>
-            ) : null}
-          </DialogFooter>
-        </Dialog>
-      ) : null}
+      </form> : null}
     </div>
   )
 }

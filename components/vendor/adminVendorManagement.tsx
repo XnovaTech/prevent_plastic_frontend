@@ -17,7 +17,7 @@ const statuses: Array<"all" | VendorStatus> = ["all", "pending", "active", "reje
 const statusLabel: Record<"all" | VendorStatus, string> = { all: "All", pending: "Pending", active: "Approved", rejected: "Rejected", suspended: "Suspended" }
 
 export function AdminVendorManagement() {
-  const [status, setStatus] = useState<"all" | VendorStatus>("pending")
+  const [status, setStatus] = useState<"all" | VendorStatus>("all")
   const [rejectionReason, setRejectionReason] = useState("")
   const [rejecting, setRejecting] = useState<Vendor | null>(null)
   const { isLoading, refresh, vendors } = useVendors(status === "all" ? undefined : status)
