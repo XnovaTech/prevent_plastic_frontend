@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "swiper/css";
+@import "swiper/css/effect-coverflow";
 
 .vendor-location-map .leaflet-control-attribution {
   font-size: 8px;

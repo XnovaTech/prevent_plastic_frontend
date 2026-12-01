@@ -1,2 +1,2 @@
-import { AdminSliderManager } from "@/components/slider/adminSliderManager"
-export default function ShopSliderPage() { return <AdminSliderManager type="shop" /> }
+import { AdminShopSliderManager } from "@/components/slider/adminShopSliderManager"
+export default function ShopSliderPage() { return <AdminShopSliderManager /> }

@@ -179,6 +179,7 @@ export function AboutCms() {
   const [isUpdatingSection, setIsUpdatingSection] = useState(false)
   const [isCreatingSection, setIsCreatingSection] = useState(false)
   const [notice, setNotice] = useState("")
+  const [mode, setMode] = useState<"edit" | "preview">("edit")
   const [saveStates, setSaveStates] = useState<Record<string, SaveState>>({})
   const [newItem, setNewItem] = useState({
     title: "",
@@ -451,6 +452,7 @@ export function AboutCms() {
         ...current,
         [selected.id]: { ...draft, is_active: !draft.is_active },
       }))
+      await aboutUsService.publish()
       setNotice(
         draft.is_active
           ? "Section hidden from the public page."
@@ -846,14 +848,10 @@ export function AboutCms() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a
-              className="inline-flex h-9 items-center gap-1 rounded-full border border-[#dce4da] bg-white px-3 text-sm font-medium text-brand"
-              href="/about?preview=1"
-              rel="noreferrer"
-              target="_blank"
-            >
-              <Eye size={16} /> Preview
-            </a>
+            <div className="inline-flex rounded-full border border-[#dce4da] bg-white p-1">
+              <button className={`rounded-full px-3 py-1.5 text-sm font-medium ${mode === "edit" ? "bg-brand-2 text-white" : "text-brand"}`} onClick={() => setMode("edit")} type="button">Edit</button>
+              <button className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium ${mode === "preview" ? "bg-brand-2 text-white" : "text-brand"}`} onClick={() => setMode("preview")} type="button"><Eye size={16} /> Preview</button>
+            </div>
             <Button
               isDisabled={isSaving || isPublishing || !hasUnsavedChanges}
               onPress={() => void cancel()}
@@ -884,7 +882,7 @@ export function AboutCms() {
           <AlertDescription>{error || notice}</AlertDescription>
         </Alert>
       ) : null}
-      <section className="mt-6 overflow-hidden border border-[#d8e5d3] bg-white">
+      {mode === "preview" && <section className="mt-6 overflow-hidden border border-[#d8e5d3] bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e3e9df] bg-[#f5f8f1] px-5 py-3">
           <div>
             <p className="text-[10px] font-bold tracking-[0.16em] text-brand-gray-3 uppercase">
@@ -925,8 +923,8 @@ export function AboutCms() {
             }}
           />
         ) : null}
-      </section>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(280px,.72fr)_minmax(0,1.28fr)]">
+      </section>}
+      {mode === "edit" && <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(280px,.72fr)_minmax(0,1.28fr)]">
         <aside className="border border-[#e3e9df] bg-white p-4">
           <p className="px-2 text-[10px] font-bold tracking-[0.16em] text-brand-gray-3 uppercase">
             Page sections
@@ -1248,7 +1246,7 @@ export function AboutCms() {
             </div>
           </section>
         ) : null}
-      </div>
+      </div>}
       {contactDraft ? (
         <ContactSettings
           draft={contactDraft}

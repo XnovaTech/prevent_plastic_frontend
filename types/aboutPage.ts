@@ -42,6 +42,7 @@ export type AboutPageContent = {
     featureCardTitle: string
     featureCardDescription: string
     featureAction?: { label: string; href: string }
+    showFeature: boolean
   }
   campaign: {
     eyebrow: string

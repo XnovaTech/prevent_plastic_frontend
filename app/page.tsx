@@ -10,7 +10,10 @@ import { ProductSection } from "@/components/product/productSection"
 import { AosInitializer } from "@/components/shared/aosInitializer"
 import { SiteFooter } from "@/components/shared/siteFooter"
 import { SiteHeader } from "@/components/shared/siteHeader"
+import { getPublicSliderData } from "@/lib/publicSliderData"
 import { homePageMock } from "@/mock/homePageMock"
+import type { HomeSlider } from "@/types/homeSlider"
+import type { ShopSlider } from "@/types/shopSlider"
 
 export const metadata: Metadata = {
   title: "Prevent Plastic — Pre-loved, well loved",
@@ -18,14 +21,19 @@ export const metadata: Metadata = {
     "Find thoughtful secondhand goods, discover local makers, and give good things a second life.",
 }
 
-export default function Page() {
+export default async function Page() {
+  const [heroSlides, shopSliders] = await Promise.all([
+    getPublicSliderData<HomeSlider>("/sliders/hero"),
+    getPublicSliderData<ShopSlider>("/shop-sliders"),
+  ])
+
   return (
     <div className="min-h-screen bg-transparent text-brand">
       <AosInitializer />
       
       <SiteHeader />
       <main id="main-content">
-        <HomeHeroSlider />
+        <HomeHeroSlider initialSlides={heroSlides} />
         <HomeSearchFilter />
         <CategorySection />
         <ProductSection
@@ -47,7 +55,7 @@ export default function Page() {
           tone="sale"
         />
 
-              <CommunitySection />
+        <CommunitySection initialSliders={shopSliders} />
    
         <ProductFeedSection />
        

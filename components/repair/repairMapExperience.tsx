@@ -31,6 +31,7 @@ import {
 import { RepairPosterCarousel } from "@/components/repair/repairPosterCarousel"
 import { useGeolocation, type UserLocation } from "@/hooks/useGeolocation"
 import { notifyError } from "@/lib/notifications"
+import type { ShopSlider } from "@/types/shopSlider"
 
 type RawMyanmarMap = {
   categories: string[]
@@ -144,7 +145,7 @@ const categoryIcons = [
   Plant,
 ]
 
-export function RepairMapExperience() {
+export function RepairMapExperience({ initialShopSliders }: { initialShopSliders?: ShopSlider[] }) {
   const [mapData, setMapData] = useState<MyanmarMapData | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -716,7 +717,7 @@ export function RepairMapExperience() {
         imagery and map labels © Esri, Maxar, and Earthstar Geographics.
       </p>
 
-      <RepairPosterCarousel />
+      <RepairPosterCarousel initialSliders={initialShopSliders} />
     </div>
   )
 }

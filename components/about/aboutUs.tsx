@@ -49,6 +49,10 @@ function emptySection(type: string): AboutSection {
   }
 }
 
+function isVisible(section: AboutSection | undefined) {
+  return Boolean(section?.is_active)
+}
+
 type AboutImage = {
   id: string
   src: string
@@ -161,14 +165,18 @@ function EditableSection({
 }
 
 export function AboutUsContent({ about, onEditSection }: AboutUsContentProps) {
-  const hero = sectionByType(about, "hero") ?? emptySection("hero")
-  const introduction =
-    sectionByType(about, "introduction") ?? emptySection("introduction")
-  const localFeature =
-    sectionByType(about, "local_feature") ?? emptySection("local_feature")
-  const values = sectionByType(about, "values") ?? emptySection("values")
-  const culture = sectionByType(about, "culture") ?? emptySection("culture")
-  const faq = sectionByType(about, "faq") ?? emptySection("faq")
+  const heroSection = sectionByType(about, "hero")
+  const introductionSection = sectionByType(about, "introduction")
+  const localFeatureSection = sectionByType(about, "local_feature")
+  const valuesSection = sectionByType(about, "values")
+  const cultureSection = sectionByType(about, "culture")
+  const faqSection = sectionByType(about, "faq")
+  const hero = heroSection ?? emptySection("hero")
+  const introduction = introductionSection ?? emptySection("introduction")
+  const localFeature = localFeatureSection ?? emptySection("local_feature")
+  const values = valuesSection ?? emptySection("values")
+  const culture = cultureSection ?? emptySection("culture")
+  const faq = faqSection ?? emptySection("faq")
   const heroImage = imageFor(hero)
   const localFeatureImage = imageFor(localFeature)
   const valuesImage = imageFor(values)
@@ -207,6 +215,7 @@ export function AboutUsContent({ about, onEditSection }: AboutUsContentProps) {
     featureCardTitle: localFeature.items[0]?.title || "",
     featureCardDescription: localFeature.items[0]?.description || "",
     featureAction: localFeature.actions?.[0],
+    showFeature: isVisible(localFeatureSection),
   }
   const valuesContent: AboutPageContent["values"] = {
     eyebrow: values.eyebrow || "",
@@ -248,25 +257,35 @@ export function AboutUsContent({ about, onEditSection }: AboutUsContentProps) {
   }))
   return (
     <>
-      <EditableSection onEdit={onEditSection} sectionType="hero">
-        <AboutHeroSection content={heroContent} />
-      </EditableSection>
-      <EditableSection onEdit={onEditSection} sectionType="introduction">
-        <AboutIntroductionSection content={introductionContent} />
-      </EditableSection>
-      <EditableSection onEdit={onEditSection} sectionType="values">
-        <AboutValuesSection content={valuesContent} />
-      </EditableSection>
-      <EditableSection onEdit={onEditSection} sectionType="culture">
-        <AboutCultureSection content={cultureContent} />
-      </EditableSection>
-      <EditableSection onEdit={onEditSection} sectionType="faq">
-        <AboutFaqSection
-          animate={!onEditSection}
-          faqs={faqs}
-          intro={faqIntro}
-        />
-      </EditableSection>
+      {isVisible(heroSection) ? (
+        <EditableSection onEdit={onEditSection} sectionType="hero">
+          <AboutHeroSection content={heroContent} />
+        </EditableSection>
+      ) : null}
+      {isVisible(introductionSection) ? (
+        <EditableSection onEdit={onEditSection} sectionType="introduction">
+          <AboutIntroductionSection content={introductionContent} />
+        </EditableSection>
+      ) : null}
+      {isVisible(valuesSection) ? (
+        <EditableSection onEdit={onEditSection} sectionType="values">
+          <AboutValuesSection content={valuesContent} />
+        </EditableSection>
+      ) : null}
+      {isVisible(cultureSection) ? (
+        <EditableSection onEdit={onEditSection} sectionType="culture">
+          <AboutCultureSection content={cultureContent} />
+        </EditableSection>
+      ) : null}
+      {isVisible(faqSection) ? (
+        <EditableSection onEdit={onEditSection} sectionType="faq">
+          <AboutFaqSection
+            animate={!onEditSection}
+            faqs={faqs}
+            intro={faqIntro}
+          />
+        </EditableSection>
+      ) : null}
     </>
   )
 }

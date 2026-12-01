@@ -13,6 +13,7 @@ import { useHeroSlider } from "@/hooks/useHeroSlider"
 import { usePublicHomeSliders } from "@/hooks/useHomeSliders"
 import { resolveMediaUrl } from "@/lib/media"
 import { defaultSliderImage } from "@/types/homeSlider"
+import type { HomeSlider } from "@/types/homeSlider"
 
 const heroCarouselOptions = {
   align: "start" as const,
@@ -20,8 +21,8 @@ const heroCarouselOptions = {
   loop: true,
 }
 
-export function HomeHeroSlider() {
-  const { data: slides = [] } = usePublicHomeSliders("hero")
+export function HomeHeroSlider({ initialSlides }: { initialSlides?: HomeSlider[] }) {
+  const { data: slides = [] } = usePublicHomeSliders("hero", initialSlides)
   const {
     activeIndex,
     api,

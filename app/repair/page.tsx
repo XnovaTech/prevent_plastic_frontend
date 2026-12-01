@@ -8,6 +8,8 @@ import { RepairMapExperience } from "@/components/repair/repairMapExperience"
 import { AosInitializer } from "@/components/shared/aosInitializer"
 import { SiteFooter } from "@/components/shared/siteFooter"
 import { SiteHeader } from "@/components/shared/siteHeader"
+import { getPublicSliderData } from "@/lib/publicSliderData"
+import type { ShopSlider } from "@/types/shopSlider"
 
 export const metadata: Metadata = {
   title: "Repair & care map — Prevent Plastic",
@@ -15,7 +17,9 @@ export const metadata: Metadata = {
     "Search and explore repair, reuse, recycling, and green services across Myanmar.",
 }
 
-export default function Page() {
+export default async function Page() {
+  const shopSliders = await getPublicSliderData<ShopSlider>("/shop-sliders")
+
   return (
     <div className="min-h-screen bg-transparent text-brand">
       <AosInitializer />
@@ -31,7 +35,7 @@ export default function Page() {
           aria-labelledby="repair-title"
           className="px-4 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14"
         >
-          <RepairMapExperience />
+          <RepairMapExperience initialShopSliders={shopSliders} />
         </section>
       </main>
       <SiteFooter />

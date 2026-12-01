@@ -64,6 +64,7 @@ export function AboutIntroductionSection({
           ))}
         </div>
 
+        {content.showFeature ? (
         <div className="mt-14 sm:mt-20 lg:mt-24">
           <div className="mx-auto max-w-[820px]">
             <p className="text-[10px] font-bold tracking-[0.2em] text-brand-gray-5 uppercase sm:text-xs">
@@ -117,6 +118,7 @@ export function AboutIntroductionSection({
             </figure>
           </div>
         </div>
+        ) : null}
       </div>
     </section>
   )

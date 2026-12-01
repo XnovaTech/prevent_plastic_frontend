@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useState } from "react"
-import { useRouter } from "next/navigation"
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,12 +14,9 @@ import {
 import { EffectCoverflow, Keyboard, Mousewheel } from "swiper/modules"
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react"
 
-import "swiper/css"
-import "swiper/css/effect-coverflow"
-
 import { Button } from "@/components/ui/button"
-import { usePublicHomeSliders } from "@/hooks/useHomeSliders"
-import { defaultSliderImage } from "@/types/homeSlider"
+import { usePublicShopSliders } from "@/hooks/useShopSliders"
+import { defaultShopSliderImage, type ShopSlider } from "@/types/shopSlider"
 import { resolveMediaUrl } from "@/lib/media"
 
 type RepairSlider = {
@@ -37,7 +33,7 @@ type RepairSlider = {
   social: string
   contact: string
   mapUrl: string
-  shopUrl: string
+  externalUrl: string
 }
 
 const sizeTone: Record<string, string> = {
@@ -63,30 +59,29 @@ const metaIconClassName =
 const ctaFocusClassName =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2"
 
-export function RepairPosterCarousel() {
-  const router = useRouter()
-  const { data: sliders = [] } = usePublicHomeSliders("shop")
+export function RepairPosterCarousel({ initialSliders }: { initialSliders?: ShopSlider[] }) {
+  const { data: sliders = [] } = usePublicShopSliders(initialSliders)
   const [swiper, setSwiper] = useState<SwiperClass | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [expandedId, setExpandedId] = useState<number | null>(null)
+  const [isCarouselReady, setIsCarouselReady] = useState(false)
 
   const repairShops: RepairSlider[] = sliders.map((slider) => {
-    const metadata = slider.metadata || {}
     return {
       id: slider.id,
       name: slider.title,
       description: slider.description || "No description has been added yet.",
-      image: resolveMediaUrl(slider.image || defaultSliderImage("shop")),
-      size: metadata.size || "Small",
-      category: metadata.category || "Repair & reuse",
-      city: metadata.location || "Myanmar",
-      address: metadata.address || "Address will be shared soon.",
-      phone: metadata.phone || "",
-      priceRange: metadata.price_range || "Price on request",
-      social: metadata.social || "",
-      contact: metadata.contact || "",
-      mapUrl: metadata.map_url || "#",
-      shopUrl: slider.action_url || "",
+      image: resolveMediaUrl(slider.image || defaultShopSliderImage),
+      size: slider.size || "Small",
+      category: slider.category || "Repair & reuse",
+      city: slider.location || "Myanmar",
+      address: slider.address || "Address will be shared soon.",
+      phone: slider.phone || "",
+      priceRange: slider.price_range || "Price on request",
+      social: slider.social_url || "",
+      contact: slider.contact_details || "",
+      mapUrl: slider.map_url || "",
+      externalUrl: slider.social_url || slider.map_url || "",
     }
   })
   const total = repairShops.length
@@ -171,9 +166,13 @@ export function RepairPosterCarousel() {
         mousewheel={{ forceToAxis: true, releaseOnEdges: true, sensitivity: 0.8 }}
         modules={[EffectCoverflow, Keyboard, Mousewheel]}
         onSlideChange={(instance) => setActiveIndex(instance.realIndex)}
-        onSwiper={setSwiper}
+        onSwiper={(instance) => {
+          setSwiper(instance)
+          window.requestAnimationFrame(() => setIsCarouselReady(true))
+        }}
         slidesPerView={1.6}
         spaceBetween={12}
+        style={{ visibility: isCarouselReady ? "visible" : "hidden" }}
       >
         {repairShops.map((shop, index) => (
           <SwiperSlide className="!h-auto self-start" key={shop.id}>
@@ -191,8 +190,8 @@ export function RepairPosterCarousel() {
                     if (!isActive) swiper?.slideToLoop(index)
                   }}
                   onClick={(event) => {
-                    if ((event.target as HTMLElement).closest("a, button") || !shop.shopUrl) return
-                    router.push(shop.shopUrl)
+                    if ((event.target as HTMLElement).closest("a, button") || !shop.externalUrl) return
+                    window.open(shop.externalUrl, "_blank", "noopener,noreferrer")
                   }}
                 >
                   {isActive && (
@@ -364,7 +363,7 @@ export function RepairPosterCarousel() {
                       aria-label={`Bring ${shop.name} to the front`}
                       className="absolute inset-0 z-10 flex cursor-pointer items-center justify-center rounded-[22px] bg-transparent outline-none"
                       onClick={() => {
-                        if (shop.shopUrl) router.push(shop.shopUrl)
+                        if (shop.externalUrl) window.open(shop.externalUrl, "_blank", "noopener,noreferrer")
                         else swiper?.slideToLoop(index)
                       }}
                       tabIndex={-1}
