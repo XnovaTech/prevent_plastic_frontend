@@ -85,6 +85,8 @@ export const vendorRoutes: DashboardNavItem[] = [
 export const customerRoutes: DashboardNavItem[] = [
   { href: "/customer", label: "Overview", icon: "chart" },
   { href: "/customer/orders", label: "Orders", icon: "orders" },
+  { href: "/customer/products", label: "My products", icon: "product" },
+  { href: "/customer/sales", label: "My sales", icon: "payment" },
   { href: "/customer/deliveries", label: "Deliveries", icon: "shipment" },
   { href: "/customer/wishlist", label: "Wishlist", icon: "heart" },
   { href: "/customer/addresses", label: "Profile", icon: "users" },

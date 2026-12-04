@@ -26,11 +26,13 @@ import { ProductVariantBuilder } from "@/components/product/productVariantBuilde
 import { RichTextEditor } from "@/components/shared/richTextEditor"
 import { notifyError, notifySuccess } from "@/lib/notifications"
 
-type ProductCreateFormProps = { adminMode?: boolean }
+type ProductCreateFormProps = { adminMode?: boolean; basePath?: string }
 
 export function ProductCreateForm({
   adminMode = false,
+  basePath,
 }: ProductCreateFormProps) {
+  const productsPath = basePath ?? (adminMode ? "/admin/products" : "/vendor/products")
   const { categories, isLoading } = useCategories()
   const [categoryId, setCategoryId] = useState(0)
   const [attributeSelectValues, setAttributeSelectValues] = useState<Record<string, string>>({})
@@ -85,7 +87,7 @@ export function ProductCreateForm({
       <div className="mb-7">
         <LinkButton
           className="mb-5 text-xs font-semibold text-brand-light"
-          href={adminMode ? "/admin/products" : "/vendor/products"}
+          href={productsPath}
           variant="ghost"
         >
           <ArrowLeft size={14} /> Back to products

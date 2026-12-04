@@ -6,8 +6,6 @@ export type ShopSlider = {
   image_alt?: string | null
   image_label?: string | null
   location?: string | null
-  size?: "Small" | "Medium" | "Large" | null
-  category?: string | null
   address?: string | null
   phone?: string | null
   price_range?: string | null

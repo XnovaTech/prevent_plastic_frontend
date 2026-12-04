@@ -109,9 +109,6 @@ export function ProductList({
                   <TableCell>
                     <div className="min-w-[200px]">
                       <p className="font-semibold text-brand">{product.name}</p>
-                      <p className="mt-1 text-xs text-brand-gray-3">
-                        /{product.slug}
-                      </p>
                     </div>
                   </TableCell>
                   <TableCell className="text-sm text-brand-light">

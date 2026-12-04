@@ -116,7 +116,7 @@ export function CommunitySection({ initialSliders }: { initialSliders?: ShopSlid
                         size={13}
                         weight="fill"
                       />
-                      {merchant.category || "Trusted"}
+                      Trusted shop
                     </span>
                   </div>
                 </a>

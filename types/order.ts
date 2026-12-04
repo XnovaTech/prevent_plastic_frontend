@@ -71,12 +71,14 @@ export type VendorOrder = {
   grand_total: string
   status: OrderStatus
   approval_status: ApprovalStatus
+  seller_type?: "vendor" | "customer"
   approved_at: string | null
   vendor_note: string | null
   cancellation_reason: string | null
   shipment?: Shipment | null
   items: OrderItem[]
   vendor?: { id: number; display_name: string; slug?: string | null; logo?: string | null }
+  customer_seller?: { id: number; name: string; avatar?: string | null } | null
   order?: {
     id: number
     order_number: string

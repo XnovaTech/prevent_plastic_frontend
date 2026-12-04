@@ -31,6 +31,25 @@ export function useCustomerOrder(id: number) {
   })
 }
 
+export function useCustomerSales(filters: Record<string, string | number> = {}, enabled = true) {
+  const client = useQueryClient()
+  const query = useQuery({
+    queryKey: ["customer-sales", filters],
+    queryFn: () => orderService.customerSales(filters),
+    enabled,
+  })
+  const updateMutation = useMutation({
+    mutationFn: ({ id, status }: { id: number; status: string }) => orderService.updateCustomerSale(id, { status }),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["customer-sales"] }),
+        client.invalidateQueries({ queryKey: ["customer-orders"] }),
+      ])
+    },
+  })
+  return { sales: rows(query.data), isLoading: query.isLoading, error: query.error, update: updateMutation.mutateAsync, isUpdating: updateMutation.isPending }
+}
+
 export function useVendorOrders(enabled = true) {
   const client = useQueryClient()
   const query = useQuery({

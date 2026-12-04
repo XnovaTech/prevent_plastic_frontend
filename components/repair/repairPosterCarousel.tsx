@@ -24,8 +24,6 @@ type RepairSlider = {
   name: string
   description: string
   image: string
-  size: string
-  category: string
   city: string
   address: string
   phone: string
@@ -35,23 +33,6 @@ type RepairSlider = {
   mapUrl: string
   externalUrl: string
 }
-
-const sizeTone: Record<string, string> = {
-  Small: "bg-[#e8f1e3] text-[#38684f]",
-  Medium: "bg-[#f0ebf8] text-[#695381]",
-  Large: "bg-[#f9e8df] text-[#a65e46]",
-}
-
-const categoryTone: Record<string, string> = {
-  "Thrift Fashion": "bg-[#f0edf6] text-[#695381]",
-  "Repair Clothing": "bg-[#e8f1e3] text-[#38684f]",
-  "Repair Bag": "bg-[#f9e8df] text-[#a65e46]",
-  "Repair Umbrella": "bg-[#f5f1df] text-[#8a7440]",
-  "Repair Bike": "bg-[#e2eef0] text-[#3e6f78]",
-  "Repair Phone": "bg-[#ebe9f3] text-[#6d718e]",
-}
-
-const defaultCategoryTone = "bg-[#e8f1e3] text-[#38684f]"
 
 const metaIconClassName =
   "grid size-5 shrink-0 place-items-center rounded-md bg-brand-yellow-bg text-brand-3"
@@ -72,8 +53,6 @@ export function RepairPosterCarousel({ initialSliders }: { initialSliders?: Shop
       name: slider.title,
       description: slider.description || "No description has been added yet.",
       image: resolveMediaUrl(slider.image || defaultShopSliderImage),
-      size: slider.size || "Small",
-      category: slider.category || "Repair & reuse",
       city: slider.location || "Myanmar",
       address: slider.address || "Address will be shared soon.",
       phone: slider.phone || "",
@@ -86,6 +65,12 @@ export function RepairPosterCarousel({ initialSliders }: { initialSliders?: Shop
   })
   const total = repairShops.length
   const totalLabel = String(total).padStart(2, "0")
+  const moveTo = useCallback(
+    (index: number) => {
+      swiper?.slideTo(Math.min(Math.max(index, 0), Math.max(total - 1, 0)))
+    },
+    [swiper, total],
+  )
 
   const formatIndex = useCallback(
     (index: number) => String(index + 1).padStart(2, "0"),
@@ -127,7 +112,7 @@ export function RepairPosterCarousel({ initialSliders }: { initialSliders?: Shop
             <Button
               aria-label="Previous business"
               className="size-10 rounded-full border-[#d8e0d7] bg-white text-brand-3 hover:border-brand-3 hover:bg-[#f1f5ed]"
-              onPress={() => swiper?.slidePrev()}
+              onPress={() => moveTo(activeIndex - 1)}
               size="icon"
               variant="outline"
             >
@@ -136,7 +121,7 @@ export function RepairPosterCarousel({ initialSliders }: { initialSliders?: Shop
             <Button
               aria-label="Next business"
               className="size-10 rounded-full border-[#d8e0d7] bg-white text-brand-3 hover:border-brand-3 hover:bg-[#f1f5ed]"
-              onPress={() => swiper?.slideNext()}
+              onPress={() => moveTo(activeIndex + 1)}
               size="icon"
               variant="outline"
             >
@@ -148,8 +133,8 @@ export function RepairPosterCarousel({ initialSliders }: { initialSliders?: Shop
 
       <Swiper
         breakpoints={{
-          640: { slidesPerView: 2.6, spaceBetween: 16 },
-          1024: { slidesPerView: 3.4, spaceBetween: 20 },
+          640: { slidesPerView: 2.6, slidesPerGroup: 1, spaceBetween: 16 },
+          1024: { slidesPerView: 3.4, slidesPerGroup: 1, spaceBetween: 20 },
         }}
         centeredSlides
         className="!pb-2"
@@ -170,6 +155,8 @@ export function RepairPosterCarousel({ initialSliders }: { initialSliders?: Shop
           setSwiper(instance)
           window.requestAnimationFrame(() => setIsCarouselReady(true))
         }}
+        slidesPerGroup={1}
+        slidesPerGroupSkip={0}
         slidesPerView={1.6}
         spaceBetween={12}
         style={{ visibility: isCarouselReady ? "visible" : "hidden" }}
@@ -187,7 +174,7 @@ export function RepairPosterCarousel({ initialSliders }: { initialSliders?: Shop
                       : "border border-white/70 shadow-[0_14px_34px_-20px_rgba(27,65,56,0.45)] hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-22px_rgba(27,65,56,0.55)]"
                   }`}
                   onFocusCapture={() => {
-                    if (!isActive) swiper?.slideToLoop(index)
+                    if (!isActive) moveTo(index)
                   }}
                   onClick={(event) => {
                     if ((event.target as HTMLElement).closest("a, button") || !shop.externalUrl) return
@@ -225,23 +212,11 @@ export function RepairPosterCarousel({ initialSliders }: { initialSliders?: Shop
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#10241d]/80 via-[#10241d]/30 to-transparent"
                     />
 
-                    <span
-                      className={`absolute top-2.5 left-2.5 inline-flex items-center rounded-full border border-white/50 px-2 py-0.5 text-[8.5px] font-bold tracking-[0.1em] uppercase shadow-sm backdrop-blur-sm ${sizeTone[shop.size]}`}
-                    >
-                      {shop.size}
-                    </span>
                     <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-white/40 bg-black/25 px-2 py-0.5 text-[8.5px] font-semibold text-white backdrop-blur-sm">
                       <MapPin aria-hidden="true" size={10} weight="fill" />
                       {shop.city}
                     </span>
 
-                    <span
-                      className={`absolute bottom-2.5 left-2.5 inline-flex max-w-[60%] items-center truncate rounded-full px-2.5 py-1 text-[8.5px] font-bold tracking-[0.12em] uppercase shadow-sm ${
-                        categoryTone[shop.category] ?? defaultCategoryTone
-                      }`}
-                    >
-                      {shop.category}
-                    </span>
                     {isActive && (
                       <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 rounded-full bg-brand-2 px-2.5 py-1 text-[8.5px] font-bold tracking-[0.1em] text-white uppercase shadow-lg shadow-brand/30 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0">
                         <span
@@ -364,7 +339,7 @@ export function RepairPosterCarousel({ initialSliders }: { initialSliders?: Shop
                       className="absolute inset-0 z-10 flex cursor-pointer items-center justify-center rounded-[22px] bg-transparent outline-none"
                       onClick={() => {
                         if (shop.externalUrl) window.open(shop.externalUrl, "_blank", "noopener,noreferrer")
-                        else swiper?.slideToLoop(index)
+                        else moveTo(index)
                       }}
                       tabIndex={-1}
                       type="button"
@@ -394,7 +369,7 @@ export function RepairPosterCarousel({ initialSliders }: { initialSliders?: Shop
               aria-label={`Show ${shop.name}`}
               className="group grid size-7 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand-2"
               key={shop.id}
-              onClick={() => swiper?.slideToLoop(index)}
+              onClick={() => moveTo(index)}
               type="button"
             >
               <span

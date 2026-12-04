@@ -57,6 +57,18 @@ export const orderService = {
     )
     return response.data.data
   },
+  async customerSales(params?: Record<string, string | number>): Promise<Paginated<VendorOrder>> {
+    const response = await api.get<CategoryApiResponse<Paginated<VendorOrder>>>("/customer/sales", { params })
+    return paginated(response.data.data)
+  },
+  async customerSale(id: number): Promise<VendorOrder> {
+    const response = await api.get<CategoryApiResponse<VendorOrder>>(`/customer/sales/${id}`)
+    return response.data.data
+  },
+  async updateCustomerSale(id: number, input: { status: string; vendor_note?: string; cancellation_reason?: string }): Promise<VendorOrder> {
+    const response = await api.patch<CategoryApiResponse<VendorOrder>>(`/customer/sales/${id}`, input)
+    return response.data.data
+  },
   async shipments(params?: Record<string, string | number>): Promise<Shipment[]> {
     const response = await api.get<CategoryApiResponse<Shipment[]>>("/vendor/shipments", { params })
     return response.data.data

@@ -25,7 +25,6 @@ type ProductActionsProps = {
 }
 
 export function ProductActions({ product }: ProductActionsProps) {
-  const [status, setStatus] = useState("")
   const [showSignInPrompt, setShowSignInPrompt] = useState(false)
   const router = useRouter()
   const pathname = usePathname()
@@ -48,22 +47,20 @@ export function ProductActions({ product }: ProductActionsProps) {
     }
 
     if (!selectedVariant) {
-      setStatus("This item is not currently available.")
+      notifyError("This item is not currently available.")
       return
     }
 
-    const added = await setItem({
-      product_id: product.id,
-      variant_id: selectedVariant.id,
-      quantity: 1,
-    })
-      .then(() => true)
-      .catch(() => {
-        setStatus("We couldn't add this item to your bag. Please try again.")
-        return false
+    try {
+      await setItem({
+        product_id: product.id,
+        variant_id: selectedVariant.id,
+        quantity: 1,
       })
-    if (!added) return
-    setStatus(`“${product.name}” is now in your bag.`)
+      notifySuccess(`Added ${product.name} to your bag.`)
+    } catch {
+      return
+    }
   }
 
   async function handleSave() {
@@ -77,29 +74,9 @@ export function ProductActions({ product }: ProductActionsProps) {
     try {
       await addWishlistItem(product.id)
       notifySuccess(`Saved ${product.name} to your wishlist.`)
-    } catch (error) {
-      notifyError(error)
-    }
-  }
-
-  function handleSaveLegacy() {
-    if (saved) {
+    } catch {
       return
     }
-
-    addWishlistItem({
-      id: String(product.id),
-      name: product.name,
-      category: product.category?.name ?? "Everyday things",
-      price: Number(selectedVariant?.price ?? 0),
-      merchant: product.vendor?.display_name ?? "Local seller",
-      condition: "Good",
-      image:
-        product.images?.find((image) => image.is_primary)?.url ??
-        product.images?.[0]?.url ??
-        "/products/ceramicPlates.jpg",
-    })
-    setStatus(`“${product.name}” was saved to your wishlist.`)
   }
 
   const condition = String(
@@ -169,18 +146,6 @@ export function ProductActions({ product }: ProductActionsProps) {
           <ArrowRight aria-hidden="true" size={13} />
         </Link>
       )}
-
-      <p
-        aria-live="polite"
-        className={
-          status
-            ? "mt-3 rounded-[14px] border border-[#d8e5d3] bg-brand-yellow-bg/80 px-4 py-3 text-[10px] text-brand-4 backdrop-blur-md"
-            : "sr-only"
-        }
-        role="status"
-      >
-        {status}
-      </p>
 
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         {[

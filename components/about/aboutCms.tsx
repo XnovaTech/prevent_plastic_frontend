@@ -420,10 +420,6 @@ export function AboutCms() {
       setIsPublishing(false)
     }
   }
-  const cancel = () => {
-    resetDraftsFromCache()
-    setNotice("Unsaved changes were discarded.")
-  }
   const saveContact = async () => {
     if (!about || !contactDraft) return
     if (saveStates.contact === "saving") return
@@ -852,20 +848,6 @@ export function AboutCms() {
               <button className={`rounded-full px-3 py-1.5 text-sm font-medium ${mode === "edit" ? "bg-brand-2 text-white" : "text-brand"}`} onClick={() => setMode("edit")} type="button">Edit</button>
               <button className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium ${mode === "preview" ? "bg-brand-2 text-white" : "text-brand"}`} onClick={() => setMode("preview")} type="button"><Eye size={16} /> Preview</button>
             </div>
-            <Button
-              isDisabled={isSaving || isPublishing || !hasUnsavedChanges}
-              onPress={() => void cancel()}
-              variant="outline"
-            >
-              <X size={16} /> Cancel
-            </Button>
-            <Button
-              isDisabled={isSaving || isPublishing || !hasUnsavedChanges}
-              onPress={() => void saveChanges()}
-              variant="outline"
-            >
-              <SaveLabel label="Save all" state={saveStates.overall ?? "idle"} />
-            </Button>
             <Button
               isDisabled={isSaving || isPublishing}
               onPress={() => void publishChanges()}

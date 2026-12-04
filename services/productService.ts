@@ -3,7 +3,9 @@ import type { CategoryApiResponse } from "@/types/category"
 
 export type Product = {
   id: number
-  vendor_id: number
+  vendor_id: number | null
+  customer_id?: number | null
+  seller_type?: "vendor" | "customer"
   name: string
   slug: string
   sku?: string | null
@@ -20,6 +22,7 @@ export type Product = {
   }[]
   category?: { id: number; name: string }
   vendor?: { id: number; display_name: string; slug?: string | null; logo?: string | null; address?: string | null; latitude?: number | null; longitude?: number | null }
+  customer_seller?: { id: number; name: string; avatar?: string | null } | null
   variation_attributes?: {
     id: number
     name: string

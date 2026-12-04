@@ -21,6 +21,7 @@ import {
   Storefront,
   Tag,
   Truck,
+  UserCircle,
   UsersThree,
   X,
 } from "@phosphor-icons/react/dist/ssr"
@@ -28,6 +29,12 @@ import type { ElementType } from "react"
 
 import { Button } from "@/components/ui/button"
 import { DashboardNotifications } from "@/components/dashboard/dashboardNotifications"
+import {
+  Popover,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { useDashboardLogout } from "@/hooks/useDashboardLogout"
 import { useAuthStore } from "@/stores/authStore"
 
@@ -354,9 +361,40 @@ export function DashboardLayout({
               </div>
               <div className="flex items-center gap-2.5">
                 <DashboardNotifications />
-                <div className="flex size-9 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-brand-3">
-                  {user?.name?.trim().charAt(0).toUpperCase() || "?"}
-                </div>
+                <PopoverTrigger>
+                  <Button
+                    aria-label="Open account profile"
+                    className="size-11 rounded-full border-transparent bg-brand-green p-0 text-xs font-bold text-brand-3 hover:bg-brand-yellow"
+                    size="icon"
+                    variant="outline"
+                  >
+                    {user?.name?.trim().charAt(0).toUpperCase() || "?"}
+                  </Button>
+                  <Popover
+                    className="w-[min(20rem,calc(100vw-2rem))] gap-0 rounded-[24px] border border-[#dce4da] bg-white p-2 text-brand shadow-[0_22px_55px_-30px_rgba(27,65,56,0.55)]"
+                    placement="bottom end"
+                  >
+                    <PopoverHeader className="gap-0 rounded-[18px] bg-[#f1f6ed] px-3.5 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-green text-sm font-bold text-brand-3">
+                          {user?.name?.trim().charAt(0).toUpperCase() || "?"}
+                        </span>
+                        <div className="min-w-0">
+                          <PopoverTitle className="truncate text-base font-bold text-brand">
+                            {user?.name || "Your account"}
+                          </PopoverTitle>
+                          <p className="mt-0.5 truncate text-xs text-brand-light">
+                            {user?.email || "No email available"}
+                          </p>
+                        </div>
+                      </div>
+                    </PopoverHeader>
+                    <div className="flex items-center gap-2 px-3.5 py-3 text-sm font-semibold text-brand">
+                      <UserCircle aria-hidden="true" size={19} weight="fill" />
+                      <span>{roleLabel}</span>
+                    </div>
+                  </Popover>
+                </PopoverTrigger>
               </div>
             </div>
           </header>

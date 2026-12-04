@@ -6,12 +6,16 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { useCart } from "@/hooks/useCart"
 import { useCustomerOrders } from "@/hooks/useOrders"
+import { useCustomerSales } from "@/hooks/useOrders"
+import { useProducts } from "@/hooks/useProducts"
 import { useWishlist } from "@/hooks/useWishlist"
 import { DashboardBars, DashboardDonut } from "@/components/dashboard/dashboardCharts"
 
 export default function CustomerPage() {
   const { cart } = useCart()
   const { orders } = useCustomerOrders()
+  const { sales } = useCustomerSales()
+  const { products } = useProducts()
   const { items: wishlist } = useWishlist()
   const vendorOrders = orders.flatMap((order) => order.vendor_orders)
   const delivered = vendorOrders.filter((order) => order.shipment?.status === "delivered").length
@@ -23,6 +27,8 @@ export default function CustomerPage() {
     { label: "Orders", value: orders.length, note: `${orders.filter((order) => order.status !== "delivered").length} in progress`, icon: Package },
     { label: "Wishlist", value: wishlist.length, note: "Saved for later", icon: Heart },
     { label: "Your bag", value: cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0, note: "Item(s) ready", icon: ShoppingBagOpen },
+    { label: "Your listings", value: products.length, note: `${products.filter((product) => product.status === "active").length} live`, icon: Package },
+    { label: "Your sales", value: sales.length, note: `${sales.filter((sale) => sale.status === "pending").length} need review`, icon: Truck },
   ]
 
   return (
@@ -40,7 +46,7 @@ export default function CustomerPage() {
         </p>
       </section>
       <section
-        className="mt-7 grid gap-4 sm:grid-cols-3"
+        className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-5"
         aria-label="Customer shortcuts"
       >
         {cards.map(({ icon: Icon, label, note, value }) => (
