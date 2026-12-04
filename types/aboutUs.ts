@@ -25,6 +25,8 @@ export type AboutGalleryImage = {
   is_active: boolean
 }
 export type AboutAction = { label: string; href: string }
+export type SocialPlatform = "facebook" | "instagram" | "tiktok" | "youtube"
+export type SocialLink = { platform: SocialPlatform; url: string }
 export type AboutSection = {
   id: number
   section_type: string
@@ -54,6 +56,7 @@ export type AboutUs = {
   phone?: string[] | null
   email?: string[] | null
   address?: string[] | null
+  social_links?: SocialLink[] | null
   published_at?: string | null
   is_published?: boolean
   sections: AboutSection[]
@@ -61,7 +64,7 @@ export type AboutUs = {
 }
 export type AboutUsInput = Pick<
   AboutUs,
-  "title" | "description" | "phone" | "email" | "address"
+  "title" | "description" | "phone" | "email" | "address" | "social_links"
 >
 export type AboutSectionInput = Omit<
   AboutSection,

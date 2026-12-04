@@ -45,7 +45,16 @@ function GlobalErrorNotifications() {
       const target = event.target as HTMLInputElement | null
       if (target?.validationMessage) {
         event.preventDefault()
-        notifyError(target.validationMessage)
+        const label = target.id
+          ? document.querySelector<HTMLLabelElement>(`label[for="${target.id}"]`)?.textContent?.replace("*", "").trim()
+          : target.getAttribute("aria-label")
+        const field = label || target.name?.replace(/_/g, " ") || "this field"
+        const message = target.validity.valueMissing
+          ? `Please enter ${field.toLowerCase()}.`
+          : target.validity.typeMismatch && target.type === "email"
+            ? "Please enter a valid email address."
+            : `Please check ${field.toLowerCase()} and try again.`
+        notifyError(message)
       }
     }
     window.addEventListener("error", onError)

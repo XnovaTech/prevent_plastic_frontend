@@ -23,6 +23,7 @@ export const adminRoutes: DashboardNavItem[] = [
     ],
   },
   { href: "/admin/about", label: "About Us", icon: "heart" },
+  { href: "/admin/contact", label: "Contact", icon: "blog" },
   { href: "/admin/categories", label: "Categories", icon: "tag" },
   { href: "/admin/products", label: "Products", icon: "product" },
   {

@@ -1,11 +1,14 @@
 "use client"
 
 import { ArrowRight } from "@phosphor-icons/react"
+import { useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { NativeSelect } from "@/components/ui/native-select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useSubmitContactMessage } from "@/hooks/useContactMessages"
+import { notifyError, notifySuccess } from "@/lib/notifications"
 import { Textarea } from "@/components/ui/textarea"
 import { contactPageMock } from "@/mock/contactPageMock"
 
@@ -17,6 +20,23 @@ const labelClassName =
 
 export function ContactForm() {
   const { form } = contactPageMock
+  const [topic, setTopic] = useState("")
+  const submission = useSubmitContactMessage()
+  const formRef = useRef<HTMLFormElement>(null)
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const values = new FormData(formElement)
+    try {
+      await submission.mutateAsync({ name: String(values.get("name") ?? ""), email: String(values.get("email") ?? ""), topic: topic || undefined, message: String(values.get("message") ?? "") })
+      formRef.current?.reset()
+      setTopic("")
+      notifySuccess("Your message has been sent. We will be in touch soon.")
+    } catch (error) {
+      notifyError(error)
+    }
+  }
 
   return (
     <section className="py-0" data-aos="fade-up" data-aos-delay="100">
@@ -24,7 +44,8 @@ export function ContactForm() {
         <form
           className="scroll-mt-28 rounded-[24px] border border-[#e6eae2] bg-white/85 p-5 shadow-[0_16px_50px_-40px_rgba(27,65,56,0.5)] sm:rounded-[28px] sm:p-7 lg:p-8"
           id="contact-form"
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={submit}
+          ref={formRef}
         >
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-[#e9ece4] pb-5 sm:mb-7">
             <div>
@@ -78,19 +99,14 @@ export function ContactForm() {
               <Label className={labelClassName} htmlFor="contact-topic">
                 What&apos;s this about?
               </Label>
-              <NativeSelect
-                className="w-full [&_select]:h-12 [&_select]:rounded-[14px] [&_select]:border-[#dfe6dc] [&_select]:bg-white [&_select]:px-3.5 [&_select]:text-[13px] [&_select]:text-brand-6 [&_select]:shadow-sm [&_select]:shadow-[#274b3e]/[0.02] [&_select:focus-visible]:border-[#7fa88c] [&_select:focus-visible]:ring-3 [&_select:focus-visible]:ring-[#7fa88c]/20"
-                defaultValue=""
-                id="contact-topic"
-                name="topic"
-              >
-                <option value="">Choose a topic</option>
+              <Select selectedKey={topic || null} onSelectionChange={(key) => setTopic(String(key))}>
+                <SelectTrigger className="h-12 rounded-[14px] border-[#dfe6dc] bg-white px-3.5 text-[13px] text-brand-6"><SelectValue>Choose a topic</SelectValue></SelectTrigger>
+                <SelectContent>
                 {form.topics.map((topic) => (
-                  <option key={topic} value={topic}>
-                    {topic}
-                  </option>
+                  <SelectItem id={topic} key={topic}>{topic}</SelectItem>
                 ))}
-              </NativeSelect>
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex flex-col gap-2">
               <Label className={labelClassName} htmlFor="contact-message">
@@ -110,10 +126,10 @@ export function ContactForm() {
           <div className="mt-6 flex flex-col gap-4 border-t border-[#e9ece4] pt-5 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
             <Button
               className="h-11 w-full rounded-full bg-brand-2 px-5 text-xs font-bold text-white hover:bg-[#1f6157] disabled:cursor-not-allowed disabled:bg-[#dfe6dc] disabled:text-[#69786f] sm:w-auto"
-              isDisabled
-              type="button"
+              isDisabled={submission.isPending}
+              type="submit"
             >
-              Sending unavailable in preview
+              {submission.isPending ? "Sending…" : "Send message"}
             </Button>
             <a
               className="inline-flex min-h-10 items-center justify-center gap-2 text-xs font-semibold text-brand-3 transition-colors hover:text-brand-orange focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2 sm:justify-end"

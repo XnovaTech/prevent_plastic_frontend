@@ -9,10 +9,14 @@ import {
   CaretUp,
   Eye,
   EyeSlash,
+  FacebookLogo,
   FloppyDisk,
+  InstagramLogo,
   Plus,
   Trash,
+  TiktokLogo,
   X,
+  YoutubeLogo,
 } from "@phosphor-icons/react"
 
 import { ImageUploader } from "@/components/shared/imageUploader"
@@ -21,9 +25,11 @@ import { AboutUsContent } from "@/components/about/aboutUs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { useAboutUs } from "@/hooks/useAboutUs"
 import { resolveMediaUrl } from "@/lib/media"
+import { notifyError, notifySuccess } from "@/lib/notifications"
 import { aboutUsService } from "@/services/aboutUsService"
 import type {
   AboutFaq,
@@ -257,6 +263,7 @@ export function AboutCms() {
       phone: contactDraft?.phone ?? about.phone,
       email: contactDraft?.email ?? about.email,
       address: contactDraft?.address ?? about.address,
+      social_links: contactDraft?.social_links ?? about.social_links,
       sections: about.sections.map((section) => ({
         ...section,
         ...(drafts[section.id] ?? {}),
@@ -429,10 +436,12 @@ export function AboutCms() {
       updateCachedAbout(() => updatedAbout)
       void invalidatePublicAbout()
       setNotice("Contact information saved.")
+      notifySuccess("Contact information saved.")
       setSaveStates((current) => ({ ...current, contact: "saved" }))
-    } catch {
+    } catch (error) {
       setSaveStates((current) => ({ ...current, contact: "idle" }))
       setNotice("Unable to save contact information.")
+      notifyError(error, "We couldn't save contact information. Please try again.")
     }
   }
   const toggleVisibility = async () => {
@@ -1820,6 +1829,16 @@ function ContactSettings({
         (_, entryIndex) => entryIndex !== index
       ),
     })
+  const socialPlatforms = ["facebook", "instagram", "tiktok", "youtube"] as const
+  const socialIcons = { facebook: FacebookLogo, instagram: InstagramLogo, tiktok: TiktokLogo, youtube: YoutubeLogo }
+  const addSocial = (platform: (typeof socialPlatforms)[number]) => {
+    if ((draft.social_links ?? []).some((link) => link.platform === platform)) return
+    onChange({ ...draft, social_links: [...(draft.social_links ?? []), { platform, url: "" }] })
+  }
+  const updateSocial = (index: number, url: string) =>
+    onChange({ ...draft, social_links: (draft.social_links ?? []).map((link, linkIndex) => linkIndex === index ? { ...link, url } : link) })
+  const removeSocial = (index: number) =>
+    onChange({ ...draft, social_links: (draft.social_links ?? []).filter((_, linkIndex) => linkIndex !== index) })
   return (
     <section className="mt-8 border border-[#e3e9df] bg-white p-5">
       <p className="text-[10px] font-bold tracking-[0.16em] text-brand-gray-3 uppercase">
@@ -1875,6 +1894,23 @@ function ContactSettings({
             </div>
           </div>
         ))}
+      </div>
+      <div className="mt-5 border-t border-[#e7ece3] pt-5">
+        <p className="text-xs font-semibold text-brand">Social media</p>
+        <p className="mt-1 text-xs text-brand-light">Choose each platform once, then paste its public link.</p>
+        <Select onSelectionChange={(key) => addSocial(String(key) as (typeof socialPlatforms)[number])}>
+          <SelectTrigger className="mt-3 h-10 max-w-xs rounded-xl border-[#dfe6dc] bg-white text-sm"><SelectValue>Choose a social platform</SelectValue></SelectTrigger>
+          <SelectContent>{socialPlatforms.filter((platform) => !(draft.social_links ?? []).some((link) => link.platform === platform)).map((platform) => <SelectItem id={platform} key={platform}>{platform[0].toUpperCase() + platform.slice(1)}</SelectItem>)}</SelectContent>
+        </Select>
+        <div className="mt-3 space-y-2">
+          {(draft.social_links ?? []).map((link, index) => (
+            <div className="flex gap-2" key={link.platform}>
+              {(() => { const Icon = socialIcons[link.platform]; return <span className="flex w-24 items-center gap-1.5 text-xs font-semibold capitalize text-brand"><Icon size={17} weight="fill" />{link.platform}</span> })()}
+              <Input aria-label={`${link.platform} URL`} type="url" value={link.url} onChange={(event) => updateSocial(index, event.target.value)} />
+              <Button aria-label={`Remove ${link.platform}`} onPress={() => removeSocial(index)} size="icon-sm" variant="destructive"><Trash size={14} /></Button>
+            </div>
+          ))}
+        </div>
       </div>
       <Button className="mt-5" isDisabled={isSaving} onPress={onSave}>
         <SaveLabel label="Save" state={saveState} />
