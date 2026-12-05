@@ -36,7 +36,11 @@ export function useVendors(status?: VendorStatus, enabled = true) {
     const frame = window.requestAnimationFrame(() => void refresh())
     return () => window.cancelAnimationFrame(frame)
   }, [enabled, refresh])
-  return { error, isLoading, refresh, vendors }
+  const replaceVendor = useCallback((updatedVendor: Vendor) => {
+    setVendors((current) => current.map((vendor) => vendor.id === updatedVendor.id ? updatedVendor : vendor))
+  }, [])
+
+  return { error, isLoading, refresh, replaceVendor, vendors }
 }
 
 export function useVendor(id: number | null) {
@@ -55,7 +59,8 @@ export function useVendor(id: number | null) {
 
   useEffect(() => {
     if (!id) return
-    void refresh()
+    const frame = window.requestAnimationFrame(() => void refresh())
+    return () => window.cancelAnimationFrame(frame)
   }, [id, refresh])
 
   const save = async (input: VendorProfileInput, businessProfile: VendorBusinessProfileInput) => {

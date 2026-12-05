@@ -46,17 +46,27 @@ export type Vendor = {
   latitude?: number | null
   longitude?: number | null
   status: VendorStatus
+  is_trusted: boolean
   rejection_reason?: string | null
   approved_at?: string | null
+  created_at?: string
   user?: { id: number; name: string; email: string; phone?: string | null; status: string }
   business_profile?: VendorBusinessProfile | null
   documents?: VendorDocument[]
   certifications?: VendorCertification[]
+  active_products_count?: number
+  average_rating?: number
+  review_count?: number
+  featured_product?: {
+    name: string
+    category?: string | null
+    image?: string | null
+  } | null
 }
 
 export type VendorProfileInput = Omit<
   Vendor,
-  "id" | "user_id" | "slug" | "status" | "user" | "business_profile" | "documents" | "certifications" | "rejection_reason" | "approved_at"
+  "id" | "user_id" | "slug" | "status" | "is_trusted" | "user" | "business_profile" | "documents" | "certifications" | "rejection_reason" | "approved_at"
   | "logo" | "cover_image"
 > & {
   logo?: File | null

@@ -1,7 +1,7 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
+import { useState } from "react"
 import {
   ArrowUpRight,
   MapPin,
@@ -10,8 +10,22 @@ import {
   Storefront,
 } from "@phosphor-icons/react"
 
-import { shops } from "@/mock/shopDetailMock"
-import type { ShopDetail } from "@/mock/shopDetailMock"
+import { resolveMediaUrl } from "@/lib/media"
+import type { Vendor } from "@/types/vendor"
+
+type ShopListItem = {
+  slug: string
+  name: string
+  type: "sme" | "individual"
+  kind: string
+  location: string
+  description: string
+  image?: string | null
+  productCount: number
+  rating: number
+  reviewCount: number
+  trusted: boolean
+}
 
 function getShopInitials(name: string) {
   return name
@@ -29,11 +43,11 @@ const shopToneClasses = {
 }
 
 type ShopListCardProps = {
-  shop: ShopDetail
+  shop: ShopListItem
 }
 
 export function ShopListCard({ shop }: ShopListCardProps) {
-  const featuredProduct = shop.products[0]
+  const [imageSrc, setImageSrc] = useState(() => resolveMediaUrl(shop.image))
 
   return (
     <article className="h-full">
@@ -45,13 +59,13 @@ export function ShopListCard({ shop }: ShopListCardProps) {
         <div
           className={`relative aspect-[1.15] overflow-hidden sm:aspect-[1.55] ${shopToneClasses[shop.type]}`}
         >
-          {featuredProduct ? (
-            <Image
-              alt={featuredProduct.name}
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-              fill
-              sizes="(max-width: 640px) 46vw, (max-width: 1024px) 50vw, 33vw"
-              src={featuredProduct.image}
+          {imageSrc ? (
+            <img
+              alt={`${shop.name} profile`}
+              className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              loading="lazy"
+              onError={() => setImageSrc("")}
+              src={imageSrc}
             />
           ) : (
             <div className="flex size-full items-center justify-center">
@@ -65,7 +79,7 @@ export function ShopListCard({ shop }: ShopListCardProps) {
             <span className="max-w-full truncate rounded-full border border-white/50 bg-white/90 px-2 py-1 text-[9px] font-semibold text-brand-6 shadow-sm backdrop-blur sm:px-3 sm:py-1.5 sm:text-[10px]">
               {shop.kind}
             </span>
-            {shop.badges.includes("Verified Seller") && (
+            {shop.trusted && (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#e6f0e2] px-1.5 py-1 text-[9px] font-semibold text-[#38684f] shadow-sm sm:px-2.5 sm:py-1.5 sm:text-[10px]">
                 <SealCheck aria-hidden="true" size={12} weight="fill" />
                 <span className="hidden sm:inline">Verified</span>
@@ -75,18 +89,11 @@ export function ShopListCard({ shop }: ShopListCardProps) {
           <div className="absolute inset-x-2.5 bottom-2.5 flex items-end justify-end gap-2 text-white sm:inset-x-4 sm:bottom-4 sm:justify-between sm:gap-3">
             <div className="hidden min-w-0 sm:block">
               <p className="truncate text-[10px] font-medium text-white/80">
-                {featuredProduct
-                  ? `Featured find · ${featuredProduct.category}`
-                  : "Local small business"}
+                Local small business
               </p>
-              {featuredProduct && (
-                <p className="mt-1 truncate text-sm font-semibold">
-                  {featuredProduct.name}
-                </p>
-              )}
             </div>
             <span className="shrink-0 rounded-full bg-white/15 px-2 py-1 text-[9px] font-semibold backdrop-blur sm:px-3 sm:py-1.5 sm:text-[10px]">
-              {shop.products.length} finds
+              {shop.productCount} finds
             </span>
           </div>
         </div>
@@ -143,14 +150,32 @@ type ShopListSectionProps = {
   title: string
   eyebrow?: string
   description?: string
+  vendors: readonly Vendor[]
+}
+
+function toShopListItem(vendor: Vendor): ShopListItem {
+  return {
+    slug: vendor.slug,
+    name: vendor.display_name,
+    type: vendor.vendor_type === "business" ? "sme" : "individual",
+    kind: vendor.vendor_type === "business" ? "Local small business" : "Independent seller",
+    location: vendor.address || "Local seller",
+    description: vendor.description || "Thoughtful local finds, ready for their next home.",
+    image: vendor.logo,
+    productCount: vendor.active_products_count ?? 0,
+    rating: vendor.average_rating ?? 0,
+    reviewCount: vendor.review_count ?? 0,
+    trusted: vendor.is_trusted,
+  }
 }
 
 export function ShopListSection({
   title,
   eyebrow,
   description,
+  vendors,
 }: ShopListSectionProps) {
-  const smeShops = shops.filter((shop) => shop.type === "sme")
+  const shops = vendors.map(toShopListItem)
 
   return (
     <section
@@ -174,7 +199,7 @@ export function ShopListSection({
           )}
         </div>
 
-        {smeShops.length === 0 ? (
+        {shops.length === 0 ? (
           <div className="mt-14 flex flex-col items-center justify-center rounded-[26px] border-2 border-dashed border-[#d8e0d7] bg-white/60 px-8 py-16 text-center sm:mt-20">
             <Storefront
               aria-hidden="true"
@@ -190,7 +215,7 @@ export function ShopListSection({
           </div>
         ) : (
           <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-16 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
-            {smeShops.map((shop) => (
+            {shops.map((shop) => (
               <ShopListCard key={shop.slug} shop={shop} />
             ))}
           </div>

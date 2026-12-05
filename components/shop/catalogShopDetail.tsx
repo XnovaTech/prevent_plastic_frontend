@@ -6,6 +6,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ShopDetailView } from "@/components/shop/shopDetailView"
 import { useCatalogProducts } from "@/hooks/useCatalogProducts"
+import { usePublicShop } from "@/hooks/usePublicShop"
+import { resolveMediaUrl } from "@/lib/media"
 import type { HomeProduct } from "@/mock/homePageMock"
 import type { ShopDetail } from "@/mock/shopDetailMock"
 
@@ -20,8 +22,8 @@ type CatalogShopDetailProps = {
 }
 
 export function CatalogShopDetail({ shopSlug }: CatalogShopDetailProps) {
-  const { error, isLoading, products } = useCatalogProducts(null, shopSlug)
-  const vendor = products[0]?.vendor
+  const { products } = useCatalogProducts(null, shopSlug)
+  const { error, isLoading, shop: vendor } = usePublicShop(shopSlug)
 
   const shop = useMemo<ShopDetail | null>(() => {
     if (!vendor) return null
@@ -51,18 +53,18 @@ export function CatalogShopDetail({ shopSlug }: CatalogShopDetailProps) {
       slug: vendor.slug ?? shopSlug,
       name: vendor.display_name,
       type: "individual",
-      kind: "Independent seller",
-      location: "Local seller",
-      description: "Browse this seller's currently available products.",
-      rating: 0,
-      reviewCount: 0,
-      joinedYear: "",
+      kind: vendor.vendor_type === "business" ? "Local small business" : "Independent seller",
+      location: vendor.address || "Local seller",
+      description: vendor.description || "Browse this seller's currently available products.",
+      rating: vendor.average_rating ?? 0,
+      reviewCount: vendor.review_count ?? 0,
+      joinedYear: vendor.created_at ? String(new Date(vendor.created_at).getFullYear()) : "",
       visitors: 0,
-      coverImage: "/prevent/cover.avif",
-      avatarImage: vendor.logo ?? "/products/ceramicPlates.jpg",
+      coverImage: resolveMediaUrl(vendor.cover_image) || "/prevent/cover.avif",
+      avatarImage: resolveMediaUrl(vendor.logo ?? vendor.featured_product?.image) || "/products/ceramicPlates.jpg",
       products: mappedProducts,
       reviews: [],
-      badges: [],
+      badges: vendor.is_trusted ? ["Trusted shop"] : [],
     }
   }, [products, shopSlug, vendor])
 

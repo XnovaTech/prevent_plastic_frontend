@@ -67,6 +67,18 @@ export type ProductUpdateInput = {
   }[]
 }
 
+export type ProductPagination = {
+  current_page: number
+  per_page: number
+  last_page: number
+  total: number
+}
+
+export type ProductCatalogPage = {
+  items: Product[]
+  meta: ProductPagination
+}
+
 export const productService = {
   async list(): Promise<Product[]> {
     const response = await api.get<CategoryApiResponse<Product[]>>("/products")
@@ -75,14 +87,17 @@ export const productService = {
 
   async catalogList(
     location?: { latitude: number; longitude: number },
-    vendorSlug?: string
-  ): Promise<Product[]> {
-    const response = await api.get<CategoryApiResponse<Product[]>>(
+    vendorSlug?: string,
+    options: { page?: number; perPage?: number } = {}
+  ): Promise<ProductCatalogPage> {
+    const response = await api.get<CategoryApiResponse<ProductCatalogPage>>(
       "/catalog/products",
       {
         params: {
           ...(location ? { ...location, sort: "nearby" } : { sort: "latest" }),
           ...(vendorSlug ? { vendor_slug: vendorSlug } : {}),
+          page: options.page ?? 1,
+          per_page: options.perPage ?? 18,
         },
       }
     )

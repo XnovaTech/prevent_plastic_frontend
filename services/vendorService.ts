@@ -17,6 +17,11 @@ function appendInput(formData: FormData, input: Record<string, unknown>) {
 }
 
 export const vendorService = {
+  async publicShowBySlug(slug: string): Promise<Vendor> {
+    const response = await api.get<ApiResponse<Vendor>>(`/shops/${encodeURIComponent(slug)}`)
+    return response.data.data
+  },
+
   async createForAdmin(input: RegisterInput): Promise<Vendor> {
     const formData = new FormData()
     appendInput(formData, { ...input, account_type: "vendor" })
@@ -83,6 +88,14 @@ export const vendorService = {
 
   async suspend(id: number): Promise<Vendor> {
     const response = await api.post<ApiResponse<Vendor>>(`/admin/vendors/${id}/suspend`)
+    return response.data.data
+  },
+
+  async setTrusted(id: number, isTrusted: boolean): Promise<Vendor> {
+    const response = await api.patch<ApiResponse<Vendor>>(
+      `/admin/vendors/${id}/trusted`,
+      { is_trusted: isTrusted }
+    )
     return response.data.data
   },
 

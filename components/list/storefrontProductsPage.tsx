@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 
 import { CatalogBrowser } from "@/components/list/catalogBrowser"
@@ -8,47 +8,22 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { catalogPageMock } from "@/mock/catalogPageMock"
-import type { HomeProduct } from "@/mock/homePageMock"
 import { useGeolocation } from "@/hooks/useGeolocation"
 import { useCatalogProducts } from "@/hooks/useCatalogProducts"
-import type { Product } from "@/services/productService"
-
-function label(value: unknown) {
-  return String(value ?? "")
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase())
-}
-
-function mapProduct(product: Product): HomeProduct {
-  const prices = (product.variants ?? [])
-    .map((variant) => Number(variant.price))
-    .filter((price) => Number.isFinite(price))
-  const condition = product.attributes?.find(
-    (attribute) => attribute.field_key === "condition"
-  )?.value
-  const image = product.images?.find((item) => item.is_primary)?.url ?? product.images?.[0]?.url
-
-  return {
-    id: String(product.id),
-    slug: product.slug,
-    name: product.name,
-    category: product.category?.name ?? "Everyday things",
-    price: prices.length > 0 ? Math.min(...prices) : 0,
-    merchant: product.vendor?.display_name ?? "Local seller",
-    condition: label(condition || "Good"),
-    image: image ?? "/products/ceramicPlates.jpg",
-    badge: product.status === "active" ? "LIVE" : undefined,
-    badgeTone: "green",
-    distanceKm: product.distance_km,
-  }
-}
+import { toProductCard } from "@/lib/productPresentation"
 
 export function StorefrontProductsPage() {
   const geolocation = useGeolocation()
   const vendorSlug = useSearchParams().get("vendor") ?? undefined
-  const { error, isLoading, products } = useCatalogProducts(geolocation.location, vendorSlug)
+  const [page, setPage] = useState(1)
+  const { error, isLoading, pagination, products } = useCatalogProducts(
+    geolocation.location,
+    vendorSlug,
+    page,
+    18
+  )
   const config = catalogPageMock.individual
-  const mappedProducts = useMemo(() => products.map(mapProduct), [products])
+  const mappedProducts = useMemo(() => products.map(toProductCard), [products])
   const categories = useMemo(
     () => Array.from(new Set(mappedProducts.map((product) => product.category))),
     [mappedProducts]
@@ -111,11 +86,34 @@ export function StorefrontProductsPage() {
       <CatalogBrowser
         config={{
           ...config,
-          categories: categories.length > 0 ? categories : config.categories,
-          conditions: conditions.length > 0 ? conditions : config.conditions,
+          categories,
+          conditions,
           products: mappedProducts,
         }}
       />
+      {pagination.last_page > 1 ? (
+        <div className="mx-auto flex max-w-[1440px] items-center justify-center gap-3 px-4 pb-14 sm:px-8 lg:px-12">
+          <Button
+            isDisabled={page <= 1}
+            onPress={() => setPage((current) => Math.max(1, current - 1))}
+            size="sm"
+            variant="outline"
+          >
+            Previous
+          </Button>
+          <span className="text-xs text-brand-gray-3">
+            Page {pagination.current_page} of {pagination.last_page}
+          </span>
+          <Button
+            isDisabled={page >= pagination.last_page}
+            onPress={() => setPage((current) => Math.min(pagination.last_page, current + 1))}
+            size="sm"
+            variant="outline"
+          >
+            Next
+          </Button>
+        </div>
+      ) : null}
     </>
   )
 }

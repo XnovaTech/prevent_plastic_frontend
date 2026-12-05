@@ -10,10 +10,9 @@ import { ProductSection } from "@/components/product/productSection"
 import { AosInitializer } from "@/components/shared/aosInitializer"
 import { SiteFooter } from "@/components/shared/siteFooter"
 import { SiteHeader } from "@/components/shared/siteHeader"
-import { getPublicSliderData } from "@/lib/publicSliderData"
-import { homePageMock } from "@/mock/homePageMock"
+import { getPublicCatalogProducts, getPublicSliderData, getTrustedVendors } from "@/lib/publicSliderData"
+import { toProductCard } from "@/lib/productPresentation"
 import type { HomeSlider } from "@/types/homeSlider"
-import type { ShopSlider } from "@/types/shopSlider"
 
 export const metadata: Metadata = {
   title: "Prevent Plastic — Pre-loved, well loved",
@@ -22,10 +21,16 @@ export const metadata: Metadata = {
 }
 
 export default async function Page() {
-  const [heroSlides, shopSliders] = await Promise.all([
+  const [heroSlides, trustedVendors, catalog] = await Promise.all([
     getPublicSliderData<HomeSlider>("/sliders/hero"),
-    getPublicSliderData<ShopSlider>("/shop-sliders"),
+    getTrustedVendors(),
+    getPublicCatalogProducts(20),
   ])
+  const products = catalog.items.map(toProductCard)
+  const latestProducts = products.slice(0, 4)
+  const discountedProducts = products
+    .filter((product) => product.originalPrice && product.price < product.originalPrice)
+    .slice(0, 4)
 
   return (
     <div className="min-h-screen bg-transparent text-brand">
@@ -41,7 +46,7 @@ export default async function Page() {
           description="Popular pre-loved items from local shops and sellers."
           eyebrow="POPULAR ITEMS"
           id="popular"
-          products={homePageMock.popularProducts}
+          products={latestProducts}
           title="Popular finds"
         />
 
@@ -50,14 +55,14 @@ export default async function Page() {
           description="Save on pre-loved items with reduced prices."
           eyebrow="SPECIAL OFFERS"
           id="discounts"
-          products={homePageMock.saleProducts}
+          products={discountedProducts}
           title="Discounted finds"
           tone="sale"
         />
 
-        <CommunitySection initialSliders={shopSliders} />
+        <CommunitySection vendors={trustedVendors} />
    
-        <ProductFeedSection />
+        <ProductFeedSection products={products} />
        
         
         <HomeFaqSection />

@@ -2,7 +2,6 @@
 
 import { useRef, useState, type KeyboardEvent } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import {
   ArrowLeft,
   CalendarBlank,
@@ -23,6 +22,8 @@ type ShopDetailViewProps = {
 
 export function ShopDetailView({ shop }: ShopDetailViewProps) {
   const [activeTab, setActiveTab] = useState<"products" | "reviews">("products")
+  const [coverImageSrc, setCoverImageSrc] = useState(shop.coverImage)
+  const [avatarImageSrc, setAvatarImageSrc] = useState(shop.avatarImage)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const tabs = [
     { id: "products" as const, label: "Products", count: shop.products.length },
@@ -68,12 +69,11 @@ export function ShopDetailView({ shop }: ShopDetailViewProps) {
 
         <header className="overflow-hidden rounded-[28px] border border-[#e3e9df] bg-[linear-gradient(125deg,rgba(239,245,235,0.94),rgba(255,255,255,0.88)_58%,rgba(250,243,235,0.82))] shadow-[0_20px_60px_-48px_rgba(38,74,55,0.42)] sm:rounded-[34px]">
           <div className="relative h-40 w-full sm:h-52 lg:h-56">
-            <Image
+            <img
               alt=""
-              className="object-cover"
-              fill
-              sizes="(min-width: 1024px) 1440px, 100vw"
-              src={shop.coverImage}
+              className="size-full object-cover"
+              onError={() => setCoverImageSrc("/prevent/cover.avif")}
+              src={coverImageSrc}
             />
             <div
               aria-hidden="true"
@@ -85,12 +85,11 @@ export function ShopDetailView({ shop }: ShopDetailViewProps) {
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
               <div className="-mt-16 shrink-0 sm:-mt-24">
                 <div className="relative size-24 overflow-hidden rounded-full border-[5px] border-white shadow-[0_14px_34px_-18px_rgba(38,74,55,0.75)] sm:size-28">
-                  <Image
+                  <img
                     alt={`${shop.name} profile picture`}
-                    className="object-cover"
-                    fill
-                    sizes="112px"
-                    src={shop.avatarImage}
+                    className="size-full object-cover"
+                    onError={() => setAvatarImageSrc("/products/ceramicPlates.jpg")}
+                    src={avatarImageSrc}
                   />
                 </div>
               </div>

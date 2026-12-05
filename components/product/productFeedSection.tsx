@@ -2,10 +2,10 @@
 
 import { ProductCard } from "@/components/product/productCard"
 import { SectionBrowseLink } from "@/components/shared/sectionBrowseLink"
-import { homePageMock } from "@/mock/homePageMock"
+import type { HomeProduct } from "@/mock/homePageMock"
 
-export function ProductFeedSection() {
-  const products = homePageMock.moreFinds.slice(0, 8)
+export function ProductFeedSection({ products }: { products: readonly HomeProduct[] }) {
+  if (products.length === 0) return null
 
   return (
     <section className="py-16 sm:py-20" id="more-finds">
